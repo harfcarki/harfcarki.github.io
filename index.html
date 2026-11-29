@@ -2143,6 +2143,15 @@ form.og-type .hint-btn .hb-n{min-width:15px;height:15px;font-size:10px;line-heig
 .vm .vm-bar{flex:1;height:4px;border-radius:4px;background:color-mix(in srgb, currentColor 22%, transparent);overflow:hidden}
 .vm .vm-bar i{display:block;height:100%;width:0;background:currentColor;border-radius:4px}
 .vm .vm-t{font-size:12.5px;font-variant-numeric:tabular-nums;opacity:.85;min-width:34px;text-align:right}
+
+/* v208: sohbet başlığında çevrim içi / yazıyor / son görülme */
+#chatPage .ch-t{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+#chatPage .ch-t h2{margin:0;line-height:1.15}
+#chatPage #chatSt{font-size:12.5px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px;padding-left:1px}
+#chatPage #chatSt:empty{display:none}
+#chatPage #chatSt.on{color:var(--accent);font-weight:700}
+#chatPage #chatSt.act{color:var(--accent);font-weight:700;font-style:italic}
+#chatPage #chatSt.on::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fbf71;margin-right:5px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -2423,7 +2432,7 @@ form.og-type .hint-btn .hb-n{min-width:15px;height:15px;font-size:10px;line-heig
 </div>
 <div class="sheet page" id="chatPage" aria-hidden="true">
   <aside class="panel">
-    <div class="s-head"><div class="s-wrap s-headin"><button class="icon-btn" data-close="chatPage" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span id="chatAv"></span><h2 id="chatName"></h2></div></div>
+    <div class="s-head"><div class="s-wrap s-headin"><button class="icon-btn" data-close="chatPage" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span id="chatAv"></span><div class="ch-t"><h2 id="chatName"></h2><small id="chatSt"></small></div></div></div>
     <div class="s-body chat-body"><div class="s-wrap narrow"><div class="bubbles" id="chatList"></div></div></div>
     <div class="chat-foot"><div class="s-wrap narrow" id="chatFoot"></div></div>
   </aside>
@@ -3748,7 +3757,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '207';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '209';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -4946,7 +4955,7 @@ async function openAdmDetail(uid){
   const [rw, rm] = await Promise.all([rankOf(P.w.key, bw), rankOf(P.m.key, bm)]);
   const repList = reps ? reps.docs.map(d => d.data()).sort((a, b) => (b.at || 0) - (a.at || 0)) : [];
   const dt = v => { const ms = v && v.toMillis ? v.toMillis() : v; return ms ? new Date(ms).toLocaleString(LOC(), { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '—'; };
-  const seen = u.lastSeen || 0, where = u.inRoom && (u.inRoomAt || 0) > Date.now() - 3 * 60e3 ? ot('dWhereRoom', u.inRoom) : Date.now() - seen < 150e3 ? ot('dWhereOn') : ot('dWhereOff');
+  const seen = u.lastSeen || 0, where = u.inRoom && (u.inRoomAt || 0) > Date.now() - 3 * 60e3 ? ot('dWhereRoom', u.inRoom) : seenOn(seen) ? ot('dWhereOn') : ot('dWhereOff');
   const kv = (k, v) => `<div class="dkv"><span>${k}</span><b>${v}</b></div>`;
   const avg = st.games ? Math.round((st.pts || 0) / st.games) : 0;
   $('lbBody').innerHTML = `<div class="up-av">${avOf(u.username, u.photo)}</div><b class="up-t" data-badge="${escH(uid)}">@${escH(u.username || '?')}</b>
@@ -5180,7 +5189,7 @@ async function openUser(uid, ctx){
 function renderUser(){
   const u = UP.u || {}, uid = UP.uid, nm = u.username || '?', fr = fid().has(uid), blk = isBlk(uid);
   const out = OL.outReqs.some(x => x.to === uid), inc = OL.inReqs.find(x => x.from === uid);
-  const seen = u.lastSeen || 0, on = Date.now() - seen < 150e3, game = u.inRoom && (u.inRoomAt || 0) > Date.now() - 3 * 60e3 && Date.now() - seen < 4 * 60e3;
+  const seen = u.lastSeen || 0, on = seenOn(seen), game = u.inRoom && (u.inRoomAt || 0) > Date.now() - 3 * 60e3 && Date.now() - seen < 4 * 60e3;
   const st = game ? `<span class="pt game">${ot('pGame')}</span>` : on ? `<span class="pt on">${ot('pOn')}</span>` : `<span class="pt">⚪ ${ot('pOff')}</span>`;
   if (UP.rep){
     $('upBody').innerHTML = `<b class="up-t">⚠️ ${ot('repT', nm)}</b><p class="s-note">${ot('repQ')}</p>
@@ -5501,9 +5510,13 @@ function inviteAlert(x){
 }
 /* ---------- Çevrimiçi / çevrimdışı ---------- */
 OL.pres = {};
+const seenOn = sn => !!sn && !(sn % 1) && Date.now() - sn < 150e3;   // v208: küsuratlı zaman = uygulamadan çıktı (çevrim dışı)
 function pingOnline(){ if (!FB || !me || !profile || document.hidden || Date.now() - (OL.pingT || 0) < 30e3) return; OL.pingT = Date.now(); FB.F.updateDoc(FB.F.doc(FB.db, 'users', me.uid), { lastSeen:Date.now() }).catch(() => {}); }
 setInterval(() => { pingOnline(); if (isOpen('friendsPage') || isOpen('msgPage') || (OL.room && OL.room.status === 'wait' && isOpen('roomPage'))) refreshPres(); }, 60e3);
-document.addEventListener('visibilitychange', () => { if (!document.hidden){ pingOnline(); refreshPres(true); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ OL.pingT = 0; pingOnline(); refreshPres(true); } else goOffline(); });
+/* v208: uygulama arka plana geçince ya da kapanınca "son görülme" hemen yazılır (çevrim içi göstergesi anında söner) */
+function goOffline(){ if (!FB || !me || !profile) return; OL.pingT = 0; try { FB.F.updateDoc(FB.F.doc(FB.db, 'users', me.uid), { lastSeen:Date.now() + 0.5 }).catch(() => {}); } catch(_){} }
+window.addEventListener('pagehide', goOffline);
 async function refreshPres(force){
   if (!FB || !me || !OL.friends || !OL.friends.length || document.hidden) return;
   if (!force && Date.now() - (OL.presT || 0) < 55e3) return; if (force && Date.now() - (OL.presT || 0) < 15e3) return; OL.presT = Date.now();
@@ -5516,7 +5529,7 @@ async function refreshPres(force){
   if (isOpen('msgPage')) renderMsg();
   if (OL.room && OL.room.status === 'wait' && isOpen('roomPage')) renderRoom();
 }
-function presOf(uid){ const p = OL.pres[uid]; if (!p) return 'off'; const on = Date.now() - p.seen < 150e3; if (p.room && Date.now() - p.seen < 4 * 60e3) return 'game'; return on ? 'on' : 'off'; }
+function presOf(uid){ const p = OL.pres[uid]; if (!p) return 'off'; const on = seenOn(p.seen); if (p.room && !(p.seen % 1) && Date.now() - p.seen < 4 * 60e3) return 'game'; return on ? 'on' : 'off'; }
 function presTxt(uid){ const st = presOf(uid), p = OL.pres[uid];
   if (st === 'on') return ot('pOn'); if (st === 'game') return ot('pGame');
   if (!p || !p.seen) return '⚪ ' + ot('pOff'); const m = Math.round((Date.now() - p.seen) / 60e3);
@@ -7301,12 +7314,12 @@ async function vmStart(){
   VM.chunks = []; r.ondataavailable = e => { if (e.data && e.data.size) VM.chunks.push(e.data); };
   r.onerror = () => { VM.rec = null; clearInterval(VM.timer); vmRelease(); vmBar(false); toast(vmx('fail')); };
   try { r.start(1000); } catch(_){ vmRelease(); toast(vmx('fail')); return; }
-  VM.rec = r; VM.t0 = Date.now(); vmBar(true); if (navigator.vibrate) try { navigator.vibrate(30); } catch(_){}
+  VM.rec = r; VM.t0 = Date.now(); vmBar(true); try { actSet('r'); } catch(_){} if (navigator.vibrate) try { navigator.vibrate(30); } catch(_){}
   const tm = $('chatFoot').querySelector('.vm-rec .tm');
   clearInterval(VM.timer); VM.timer = setInterval(() => { const ms = Date.now() - VM.t0; if (tm) tm.textContent = vmFmt(ms); if (ms >= VM_MAX){ toast(vmx('max')); vmStop(true); } }, 200);
 }
 function vmStop(send){
-  const r = VM.rec; if (!r) return; VM.rec = null; clearInterval(VM.timer); const ms = Math.min(VM_MAX, Date.now() - VM.t0);
+  const r = VM.rec; if (!r) return; VM.rec = null; clearInterval(VM.timer); try { actSet(''); } catch(_){} const ms = Math.min(VM_MAX, Date.now() - VM.t0);
   let done = false;
   const fin = async () => {
     if (done) return; done = true; vmRelease(); vmBar(false); if (!send) return;
@@ -7340,6 +7353,60 @@ document.addEventListener('click', e => {
   a.onerror = () => toast(settings.ui === 'az' ? 'Bu səs bu telefonda açılmadı' : 'Bu ses bu telefonda açılamadı');
   a.play().catch(() => {});
 });
+</script>
+<script>
+/* ===================== v208: Çevrim içi · son görülme · yazıyor… · ses kaydediyor… (özel mesajlar) =====================
+   - Karşı tarafın durumu sohbet açıkken anlık dinlenir (users/{id}).
+   - "Yazıyor / ses kaydediyor" sohbet belgesine (dms/{id}.act) kısa aralıklarla yazılır; karşı taraf zaten bu belgeyi dinliyor.
+   - Telefon saatleri farklı olabileceği için gösterim süresi, haberin GELDİĞİ ana göre hesaplanır. */
+const CHX = { tr:{ on:'çevrim içi', typing:'yazıyor…', rec:'ses kaydediyor…', seen:'son görülme', today:'bugün', yest:'dün', game:'oyunda' },
+              az:{ on:'onlayn', typing:'yazır…', rec:'səs yazır…', seen:'son görülmə', today:'bu gün', yest:'dünən', game:'oyunda' } };
+const chx = k => (CHX[settings.ui === 'az' ? 'az' : 'tr'] || CHX.tr)[k];
+const CHS = { peer:null, unsub:null, u:null, act:{ k:'', at:0, raw:'' }, sent:{ k:'', t:0 } };
+function seenTxt(ms){
+  if (!ms) return ''; const d = new Date(Math.floor(ms)), n = new Date(), loc = settings.ui === 'az' ? 'az' : 'tr';
+  const hm = d.toLocaleTimeString(loc, { hour:'2-digit', minute:'2-digit' }), y = new Date(n); y.setDate(n.getDate() - 1);
+  const day = d.toDateString() === n.toDateString() ? chx('today') : d.toDateString() === y.toDateString() ? chx('yest') : d.toLocaleDateString(loc, { day:'numeric', month:'short', ...(d.getFullYear() !== n.getFullYear() ? { year:'numeric' } : {}) });
+  return chx('seen') + ' ' + day + ' ' + hm;
+}
+function chatHead(){
+  const el = $('chatSt'); if (!el || !isOpen('chatPage') || !CHS.peer) return;
+  let txt = '', cls = '';
+  if (CHS.act.k && Date.now() - CHS.act.at < 6500){ txt = CHS.act.k === 'r' ? '🎤 ' + chx('rec') : chx('typing'); cls = 'act'; }
+  else if (CHS.u){ const sn = CHS.u.lastSeen || 0;
+    if (seenOn(sn)){ txt = CHS.u.inRoom && (CHS.u.inRoomAt || 0) > Date.now() - 3 * 60e3 ? chx('on') + ' · 🎮 ' + chx('game') : chx('on'); cls = 'on'; }
+    else txt = seenTxt(sn); }
+  if (el.textContent !== txt) el.textContent = txt; if (el.className !== cls) el.className = cls;
+}
+/* karşı tarafın "yazıyor" bilgisi: sohbet listesi dinleyicisinden gelir */
+function chatActRead(){
+  if (!CHS.peer || !me) return; const c = (MSG.dm || []).find(x => x.id === pairId(me.uid, CHS.peer)); const a = c && c.act && c.act[CHS.peer];
+  const raw = a ? (a.k || '') + ':' + (a.at || 0) : '';
+  if (raw !== CHS.act.raw){ CHS.act.raw = raw; CHS.act.k = a && a.k || ''; CHS.act.at = a && a.k ? Date.now() : 0; chatHead(); }
+}
+function chatWatch(uid){
+  if (CHS.unsub){ try { CHS.unsub(); } catch(_){} CHS.unsub = null; }
+  CHS.peer = uid; CHS.u = (OL.pres[uid] ? { lastSeen:OL.pres[uid].seen } : null); CHS.act = { k:'', at:0, raw:'' }; chatActRead(); chatHead();
+  if (!uid || !FB) return;
+  try { CHS.unsub = FB.F.onSnapshot(FB.F.doc(FB.db, 'users', uid), d => { const u = d.exists() ? d.data() : {}; CHS.u = u;
+    OL.pres[uid] = { ...(OL.pres[uid] || {}), photo:u.photo, seen:u.lastSeen || 0, room:u.inRoom && (u.inRoomAt || 0) > Date.now() - 3 * 60e3 ? u.inRoom : '' }; chatHead(); }, () => {}); } catch(_){}
+}
+function chatUnwatch(){ if (CHS.unsub){ try { CHS.unsub(); } catch(_){} } CHS.unsub = null; CHS.peer = null; actSet(''); }
+/* benim durumum: yazıyor (t) / ses kaydediyor (r) / boş — en fazla 4 sn'de bir yazılır */
+function actSet(k){
+  const f = MSG.peer; if (!FB || !me || !f) return;
+  const now = Date.now(); if (k === CHS.sent.k && (k === '' || now - CHS.sent.t < 4000)) return;
+  CHS.sent = { k, t:now };
+  try { FB.F.setDoc(FB.F.doc(FB.db, 'dms', pairId(me.uid, f.id)), { members:[me.uid, f.id].sort(), act:{ [me.uid]:{ k, at:now } } }, { merge:true }).catch(() => {}); } catch(_){}
+}
+let actIdle = null;
+document.addEventListener('input', e => { if (e.target && e.target.id === 'dmIn'){ const v = (e.target.value || '').trim(); clearTimeout(actIdle);
+  if (v){ actSet('t'); actIdle = setTimeout(() => actSet(''), 5000); } else actSet(''); } });
+document.addEventListener('submit', e => { if (e.target.closest && e.target.closest('.composer[data-c="dmIn"]')){ clearTimeout(actIdle); CHS.sent.k = 't'; setTimeout(() => actSet(''), 50); } }, true);
+setInterval(() => { if (VM && VM.rec) actSet('r'); chatActRead(); chatHead(); }, 1000);   // kayıt sürerken 4 sn'de bir tazelenir
+document.addEventListener('visibilitychange', () => { if (document.hidden) actSet(''); });
+{ const _oc = openChat; openChat = function(uid){ const r = _oc.apply(this, arguments); try { if (MSG.peer && MSG.peer.id === uid) chatWatch(uid); } catch(_){} return r; }; }
+{ const _cp = closePage; closePage = function(id){ if (id === 'chatPage') try { chatUnwatch(); $('chatSt').textContent = ''; } catch(_){} return _cp.apply(this, arguments); }; }
 </script>
 </body>
 </html>
