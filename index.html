@@ -2207,6 +2207,41 @@ form.og-type .snd-btn{position:absolute;right:48px;top:50%;transform:translateY(
 form.og-type .snd-btn svg{width:17px;height:17px;transform:translateX(1.5px)}
 form.og-type .snd-btn:active:not(:disabled){transform:translateY(-50%) scale(.9)}
 form.og-type .snd-btn:disabled{opacity:.35;filter:grayscale(.8);box-shadow:none;cursor:default}
+
+/* v217: fotoğraf gönderme */
+.composer .img-add{flex:none;width:42px;height:46px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.composer .img-add svg{width:25px;height:25px}
+.composer .img-add:active{color:var(--accent)}
+.pimg{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:6px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.pimg[hidden]{display:none}
+.pimg img{width:56px;height:56px;object-fit:cover;border-radius:9px;flex:none}
+.pimg .pi-t{flex:1;font-size:13px;color:var(--muted)}
+.pimg button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
+.bub.imb{padding:4px 4px 6px}
+.bub .dimg{display:block;max-width:min(240px,62vw);max-height:320px;width:auto;height:auto;border-radius:12px;cursor:zoom-in;background:color-mix(in srgb, currentColor 10%, transparent);object-fit:cover}
+.bub.imb .icap{display:block;padding:5px 8px 0}
+.bub.imb small{padding:0 8px}
+
+/* v218: konum */
+.composer .loc-add{flex:none;width:38px;height:46px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0;margin-left:-6px}
+.composer .loc-add svg{width:24px;height:24px}
+.composer .loc-add:active{color:var(--accent)}
+.composer .loc-add.busy{animation:vmBl 1s infinite;color:var(--accent)}
+.ploc{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:8px 6px 8px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.ploc[hidden]{display:none}
+.ploc .pin{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb, #e5484d 15%, transparent);color:#e5484d;flex:none}
+.ploc .pin svg{width:22px;height:22px}
+.ploc .pl-t{flex:1;min-width:0}.ploc .pl-t b{display:block;font-size:14px}.ploc .pl-t small{display:block;font-size:12px;color:var(--muted)}
+.ploc button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
+.bub.lcb{padding:5px 5px 6px}
+.bub .locc{display:flex;align-items:center;gap:10px;min-width:200px;padding:8px 12px 8px 8px;border-radius:12px;text-decoration:none;color:inherit;background:color-mix(in srgb, currentColor 9%, transparent)}
+.bub .locc .pin{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#e5484d;color:#fff;flex:none;box-shadow:0 2px 6px rgba(229,72,77,.35)}
+.bub .locc .pin svg{width:22px;height:22px}
+.bub .locc b{display:block;font-size:15px;color:inherit!important;margin:0!important}
+.bub .locc small{display:block!important;font-size:12px!important;opacity:.8!important;margin:1px 0 0!important;text-align:left!important}
+.bub .locc .go{margin-left:auto;opacity:.7}
+.bub.lcb .icap{display:block;padding:5px 8px 0}
+.bub.lcb > small{padding:0 8px}
 </style>
 </head>
 <body>
@@ -3819,7 +3854,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '216';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '218';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -6377,10 +6412,12 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest('.composer'); if (!f) return; e.preventDefault();
-  const inp = $(f.dataset.c), v = (inp.value || '').trim(); if (!v) return;
+  const inp = $(f.dataset.c), v = (inp.value || '').trim(), pimg = f.dataset.c === 'dmIn' && MSG.pimg, ploc = f.dataset.c === 'dmIn' && MSG.ploc; if (!v && !pimg && !ploc) return;
   if (isBanned()){ toast(t('bannedMsg', banText(banEnd(profile)))); return; }
   { const mm = f.dataset.c === 'rcIn' ? myMuteText() : globalMuteText(); if (mm){ toast(mm); return; } }
   inp.value = '';
+  if (ploc){ const cap = cleanTxt(v.slice(0, 480)); dmLocClear(); sendDm(cap ? '📍 ' + cap : '📍 ' + dmx('loc'), null, null, ploc); return; }   // v218: konum
+  if (pimg){ const cap = cleanTxt(v.slice(0, 480)); dmImgClear(); sendDm(cap ? '📷 ' + cap : '📷 ' + dmx('photo'), null, pimg); return; }   // v217: fotoğraf
   ({ dmIn:sendDm, wallIn:sendWall, rcIn:sendRoomChat, allIn:sendAll, offIn:sendAll, dockIn:sendAll })[f.dataset.c](cleanTxt(v.slice(0, 500)));
 });
 
@@ -6577,14 +6614,14 @@ function renderThread(){
   MSG.thLastK = lastK;
   try { selReapply(); } catch(_){}
 }
-async function sendDm(text, audio){
+async function sendDm(text, audio, img, loc){
   const f = MSG.peer; if (!f) return;
   const { F, db } = FB, mine = myCard(), at = Date.now(), pid = pairId(me.uid, f.id);
   try {
     const b = F.writeBatch(db);
     const mref = F.doc(F.collection(db, 'dms', pid, 'msgs'));
     const rq = MSG.reply; if (rq) try { dmReplyClear(); } catch(_){}
-    b.set(mref, { from:me.uid, text, at, ...(audio ? { audio } : {}), ...(rq ? { rep:rq } : {}) });   // v211: yanıtlanan mesajın kısa alıntısı   // v207: sesli mesaj (ses, mesajın içinde saklanır)
+    b.set(mref, { from:me.uid, text, at, ...(audio ? { audio } : {}), ...(img ? { img } : {}), ...(loc ? { loc } : {}), ...(rq ? { rep:rq } : {}) });   // v211: yanıtlanan mesajın kısa alıntısı   // v207: sesli mesaj (ses, mesajın içinde saklanır)
     b.set(F.doc(db, 'dms', pid), { members:[me.uid, f.id].sort(), names:{ [me.uid]:mine.name, [f.id]:f.name }, photos:{ [me.uid]:mine.photo || '', [f.id]:f.photo || '' },
       last:{ t:text.slice(0, 80), from:me.uid, at }, read:{ [me.uid]:at } }, { merge:true });
     await b.commit(); notify('dm', 'dms/' + pid + '/msgs/' + mref.id, true).then(r => plog('📤 mesaj bildirimi: ' + (r && typeof r.sent === 'number' ? (r.sent ? 'karşı tarafın ' + r.sent + ' cihazına gönderildi' : 'karşı tarafın kayıtlı cihazı yok (0) — bildirimi açması gerek') : 'sunucu cevabı: ' + JSON.stringify(r).slice(0, 120))));
@@ -7522,8 +7559,8 @@ setInterval(tickRefresh, 1500);
 /* ===================== v211: Mesaja uzun bas → seç =====================
    Üst panel: ✕ · Yanıtla · Kopyala · Sil (sadece kendi mesajın, herkesten siler)
    Mesajın üstünde: tepki çubuğu ❤️ 👍 😂 😮 😢 (tekrar basınca tepki kalkar) */
-const DMX = { tr:{ you:'Sen', deleted:'Bu mesaj silindi', copied:'Kopyalandı', delQ:'Silmek için tekrar bas', voice:'🎤 Sesli mesaj', delFail:'Silinemedi', rxFail:'Tepki eklenemedi' },
-              az:{ you:'Sən', deleted:'Bu mesaj silindi', copied:'Kopyalandı', delQ:'Silmək üçün yenidən bas', voice:'🎤 Səsli mesaj', delFail:'Silinmədi', rxFail:'Reaksiya əlavə olunmadı' } };
+const DMX = { tr:{ loc:'Konum', locOpen:'Haritada aç', locGet:'Konum alınıyor…', locReady:'Konumun hazır', locDeny:'Konum izni verilmedi. Telefon ayarlarından Chrome / Harf Çarkı için konumu aç.', locOff:'Konum alınamadı. Telefonun konum (GPS) ayarı açık mı?', locSlow:'Konum alınamadı, tekrar dene', photo:'Fotoğraf', photoBig:'Fotoğraf çok büyük, başka bir fotoğraf dene', photoErr:'Fotoğraf açılamadı', cap:'Açıklama ekle…', you:'Sen', deleted:'Bu mesaj silindi', copied:'Kopyalandı', delQ:'Silmek için tekrar bas', voice:'🎤 Sesli mesaj', delFail:'Silinemedi', rxFail:'Tepki eklenemedi' },
+              az:{ loc:'Məkan', locOpen:'Xəritədə aç', locGet:'Məkan alınır…', locReady:'Məkanın hazırdır', locDeny:'Məkana icazə verilmədi. Telefon ayarlarından Chrome / Harf Çarkı üçün məkanı aç.', locOff:'Məkan alınmadı. Telefonun məkan (GPS) ayarı açıqdır?', locSlow:'Məkan alınmadı, yenidən yoxla', photo:'Şəkil', photoBig:'Şəkil çox böyükdür, başqa şəkil yoxla', photoErr:'Şəkil açılmadı', cap:'İzah əlavə et…', you:'Sən', deleted:'Bu mesaj silindi', copied:'Kopyalandı', delQ:'Silmək üçün yenidən bas', voice:'🎤 Səsli mesaj', delFail:'Silinmədi', rxFail:'Reaksiya əlavə olunmadı' } };
 const dmx = k => (DMX[settings.ui === 'az' ? 'az' : 'tr'] || DMX.tr)[k];
 const RX = ['❤️', '👍', '😂', '😮', '😢'];
 const SEL = { id:null, t:0, delArm:0 };
@@ -7541,7 +7578,7 @@ function dmBub(m){
   if (m.del) return `<div class="bub${mine ? ' me' : ''} del" data-id="${id}"><span class="dl">🚫 ${escH(dmx('deleted'))}</span><small>${fmtT(m.at)}</small></div>`;
   const q = m.rep ? `<div class="rq" data-rid="${escH(m.rep.id || '')}"><b>${escH(m.rep.f === me.uid ? dmx('you') : '@' + peerName())}</b><span>${escH(m.rep.t || '')}</span></div>` : '';
   const rx = rxHtml(m);
-  return `<div class="bub${mine ? ' me' : ''}${m.audio ? ' vmb' : ''}${rx ? ' hasrx' : ''}" data-id="${id}">${q}${m.audio ? vmHtml(m) : `<span>${msgTxt(m.text)}</span>`}<small>${fmtT(m.at)}${mine ? tickHtml(m) : ''}</small>${rx}</div>`;
+  return `<div class="bub${mine ? ' me' : ''}${m.audio ? ' vmb' : ''}${m.img ? ' imb' : ''}${m.loc ? ' lcb' : ''}${rx ? ' hasrx' : ''}" data-id="${id}">${q}${m.loc ? locHtml(m) : m.img ? imgHtml(m) : m.audio ? vmHtml(m) : `<span>${msgTxt(m.text)}</span>`}<small>${fmtT(m.at)}${mine ? tickHtml(m) : ''}</small>${rx}</div>`;
 }
 /* ---- üst panel + tepki çubuğu ---- */
 function selUI(){
@@ -7557,7 +7594,7 @@ function selOpen(id){
   const m = msgById(id); if (!m || m.del) return;
   SEL.id = id; SEL.t = Date.now(); SEL.delArm = 0; if (navigator.vibrate) try { navigator.vibrate(25); } catch(_){}
   const { a, r } = selUI(), mine = m.from === me.uid;
-  a.querySelector('[data-a="copy"]').hidden = !!m.audio; a.querySelector('[data-a="del"]').hidden = !mine; a.querySelector('[data-a="del"]').classList.remove('arm');
+  a.querySelector('[data-a="copy"]').hidden = !!m.audio || (!!m.img && !imgCap(m)); a.querySelector('[data-a="del"]').hidden = !mine; a.querySelector('[data-a="del"]').classList.remove('arm');
   a.querySelector('.n').textContent = ''; a.hidden = false;
   const myRx = (m.rx || {})[me.uid]; r.querySelectorAll('[data-rx]').forEach(b => b.classList.toggle('mine', b.dataset.rx === myRx));
   r.hidden = false; selReapply();
@@ -7585,13 +7622,13 @@ async function selReact(e){
 async function selAct(k, btn){
   const m = msgById(SEL.id); if (k === 'x' || !m){ selClose(); return; }
   if (k === 'reply'){ selClose(); dmReplySet(m); return; }
-  if (k === 'copy'){ selClose(); try { await navigator.clipboard.writeText(m.text || ''); toast(dmx('copied')); } catch(_){ toast(dmx('copied')); } return; }
+  if (k === 'copy'){ selClose(); const tx = m.loc ? locUrl(m.loc) : m.img ? imgCap(m) : (m.text || ''); try { await navigator.clipboard.writeText(tx); toast(dmx('copied')); } catch(_){ toast(dmx('copied')); } return; }
   if (k === 'del'){
     if (m.from !== me.uid) return;
     if (!SEL.delArm || Date.now() - SEL.delArm > 3500){ SEL.delArm = Date.now(); btn.classList.add('arm'); toast(dmx('delQ')); return; }
     selClose(); const pid = pairId(me.uid, MSG.peer.id), F = FB.F;
     try {
-      await F.updateDoc(F.doc(FB.db, 'dms', pid, 'msgs', m.id), { del:true, text:'', audio:F.deleteField(), rep:F.deleteField(), rx:F.deleteField() });
+      await F.updateDoc(F.doc(FB.db, 'dms', pid, 'msgs', m.id), { del:true, text:'', audio:F.deleteField(), img:F.deleteField(), loc:F.deleteField(), rep:F.deleteField(), rx:F.deleteField() });
       const c = (MSG.dm || []).find(x => x.id === pid);
       if (c && c.last && c.last.at === m.at) F.setDoc(F.doc(FB.db, 'dms', pid), { members:[me.uid, MSG.peer.id].sort(), last:{ t:'🚫 ' + dmx('deleted'), from:me.uid, at:m.at } }, { merge:true }).catch(() => {});
     } catch(err){ console.warn(err); toast(dmx('delFail')); }
@@ -7599,7 +7636,7 @@ async function selAct(k, btn){
 }
 /* ---- yanıt çubuğu (yazı satırının üstünde) ---- */
 function dmReplySet(m){
-  MSG.reply = { id:m.id, f:m.from, t:(m.audio ? dmx('voice') : (m.text || '')).slice(0, 80) };
+  MSG.reply = { id:m.id, f:m.from, t:(m.audio ? dmx('voice') : (m.text || '')).slice(0, 80) };   // fotoğrafın yazısı zaten '📷 …'
   const foot = $('chatFoot'); if (!foot) return; let rb = $('rBar');
   if (!rb){ const form = foot.querySelector('form.composer[data-c="dmIn"]'); if (!form) return;
     (foot.querySelector('.vm-rec') || form).insertAdjacentHTML('beforebegin', `<div class="rbar" id="rBar"><div class="rb-t"><b></b><span></span></div><button type="button" aria-label="Kapat">✕</button></div>`);
@@ -7640,6 +7677,93 @@ function sndSync(){ document.querySelectorAll('form.og-type .snd-btn').forEach(b
 setInterval(sndSync, 150); document.addEventListener('input', sndSync, true); document.addEventListener('submit', () => setTimeout(sndSync, 30), true);
 /* gönder düğmesine basınca yazı satırındaki imleç kaybolmasın */
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('form.og-type .snd-btn')) e.preventDefault(); }, true);
+</script>
+<script>
+/* ===================== v217: Özel mesajda fotoğraf =====================
+   Fotoğraf telefonda küçültülür (en uzun kenar 1280 px, JPEG) ve mesajın içinde saklanır — ek ücret yok. */
+const IMGC = {};   // mesaj → hazır resim adresi (her yenilemede yeniden çözülmesin, titremesin)
+function imgUrl(m){ const k = m.id || (m.from + '_' + m.at); if (IMGC[k]) return IMGC[k];
+  try { const bin = atob(m.img.d), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    IMGC[k] = URL.createObjectURL(new Blob([u8], { type:m.img.m || 'image/jpeg' })); } catch(_){ IMGC[k] = 'data:' + (m.img.m || 'image/jpeg') + ';base64,' + m.img.d; }
+  return IMGC[k]; }
+function imgCap(m){ const t = m.text || ''; return t.startsWith('📷 ') && t !== '📷 ' + dmx('photo') && t !== '📷 Fotoğraf' && t !== '📷 Şəkil' ? t.slice(3) : ''; }
+function imgHtml(m){ const w = m.img.w || 4, h = m.img.h || 3, cap = imgCap(m);
+  return `<img class="dimg" src="${imgUrl(m)}" alt="" style="aspect-ratio:${w}/${h}" data-full="1">${cap ? `<span class="icap">${msgTxt(cap)}</span>` : ''}`; }
+/* küçült + sıkıştır */
+async function imgShrink(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    for (const [mx, q] of [[1280, .72], [1024, .62], [800, .55]]){
+      const sc = Math.min(1, mx / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+      const d = c.toDataURL('image/jpeg', q).split(',')[1] || '';
+      if (d.length < 620000) return { d, m:'image/jpeg', w, h };
+    }
+    return null;
+  } finally { URL.revokeObjectURL(url); }
+}
+/* yazı satırına 🖼 düğmesi + seçilen fotoğrafın ön izlemesi */
+function imgAttach(){
+  const foot = $('chatFoot'), form = foot && foot.querySelector('form.composer[data-c="dmIn"]'); if (!form || form.querySelector('.img-add')) return;
+  form.insertAdjacentHTML('afterbegin', `<button type="button" class="img-add" aria-label="${escH(dmx('photo'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button><input type="file" accept="image/*" hidden class="img-file">`);
+  const fi = form.querySelector('.img-file');
+  form.querySelector('.img-add').onclick = () => { fi.value = ''; fi.click(); };
+  fi.onchange = async () => { const f = fi.files && fi.files[0]; if (!f) return;
+    let r = null; try { r = await imgShrink(f); } catch(_){ toast(dmx('photoErr')); return; }
+    if (!r){ toast(dmx('photoBig')); return; }
+    try { dmLocClear(); } catch(_){} MSG.pimg = r; let pv = $('pImg');
+    if (!pv){ (foot.querySelector('.vm-rec') || form).insertAdjacentHTML('beforebegin', `<div class="pimg" id="pImg"><img alt=""><span class="pi-t"></span><button type="button" aria-label="Kaldır">✕</button></div>`); pv = $('pImg'); pv.querySelector('button').onclick = dmImgClear; }
+    pv.querySelector('img').src = 'data:image/jpeg;base64,' + r.d; pv.querySelector('.pi-t').textContent = dmx('cap'); pv.hidden = false;
+    const inp = $('dmIn'); if (inp){ inp.placeholder = dmx('cap'); try { inp.focus(); } catch(_){} }
+    form.classList.add('has-txt');   // gönder düğmesi görünsün
+  };
+}
+function dmImgClear(){ MSG.pimg = null; const pv = $('pImg'); if (pv) pv.hidden = true; const inp = $('dmIn'); if (inp) inp.placeholder = ot('msgPh');
+  const form = $('chatFoot') && $('chatFoot').querySelector('form.composer[data-c="dmIn"]'); if (form) form.classList.toggle('has-txt', !!(inp && inp.value.trim())); }
+/* fotoğraf seçiliyken yazı boş olsa da gönder düğmesi kalsın */
+document.addEventListener('input', e => { if (e.target && e.target.id === 'dmIn' && MSG.pimg){ const f = e.target.form; if (f) f.classList.add('has-txt'); } }, true);
+/* fotoğrafa dokununca tam ekran */
+document.addEventListener('click', e => { const im = e.target.closest && e.target.closest('#chatList .dimg'); if (!im || SEL.id) return; $('imgViewI').src = im.src; $('imgView').classList.add('show'); });
+{ const _oc = openChat; openChat = function(){ MSG.pimg = null; const r = _oc.apply(this, arguments); try { imgAttach(); } catch(_){} return r; }; }
+{ const _cp = closePage; closePage = function(id){
+  if (id === 'chatPage' && $('imgView').classList.contains('show')){ $('imgView').classList.remove('show'); try { armBack(); } catch(_){} return; }   // geri tuşu önce tam ekran fotoğrafı kapatır
+  if (id === 'chatPage') try { dmImgClear(); } catch(_){} return _cp.apply(this, arguments); }; }
+</script>
+<script>
+/* ===================== v218: Özel mesajda konum =====================
+   📍 → telefonun GPS'inden o anki konum → mesaj. Dokununca Google Haritalar açılır. Ek servis/ücret yok. */
+const PIN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+const locUrl = l => 'https://www.google.com/maps/search/?api=1&query=' + (+l.lat).toFixed(6) + ',' + (+l.lng).toFixed(6);
+const accTxt = a => a ? '±' + (a < 1000 ? Math.round(a) + ' m' : (a / 1000).toFixed(1) + ' km') : '';
+function locCap(m){ const t = m.text || ''; return t.startsWith('📍 ') && t !== '📍 ' + dmx('loc') && t !== '📍 Konum' && t !== '📍 Məkan' ? t.slice(3) : ''; }
+function locHtml(m){ const l = m.loc, cap = locCap(m);
+  return `<a class="locc" href="${locUrl(l)}" target="_blank" rel="noopener"><span class="pin">${PIN}</span><span><b>${escH(dmx('loc'))}</b><small>${escH([accTxt(l.acc), dmx('locOpen')].filter(Boolean).join(' · '))}</small></span><span class="go">›</span></a>${cap ? `<span class="icap">${msgTxt(cap)}</span>` : ''}`; }
+function locAttach(){
+  const foot = $('chatFoot'), form = foot && foot.querySelector('form.composer[data-c="dmIn"]'); if (!form || form.querySelector('.loc-add') || !navigator.geolocation) return;
+  const ia = form.querySelector('.img-add'); const html = `<button type="button" class="loc-add" aria-label="${escH(dmx('loc'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-7.6-7-12a7 7 0 0 1 14 0c0 4.4-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></button>`;
+  if (ia) ia.insertAdjacentHTML('afterend', html); else form.insertAdjacentHTML('afterbegin', html);
+  const btn = form.querySelector('.loc-add');
+  btn.onclick = () => {
+    if (btn.classList.contains('busy')) return; btn.classList.add('busy'); toast(dmx('locGet'));
+    navigator.geolocation.getCurrentPosition(p => {
+      btn.classList.remove('busy');
+      const l = { lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6), acc:Math.round(p.coords.accuracy || 0) };
+      try { dmImgClear(); } catch(_){} MSG.ploc = l; let pv = $('pLoc');
+      if (!pv){ (foot.querySelector('.vm-rec') || form).insertAdjacentHTML('beforebegin', `<div class="ploc" id="pLoc"><span class="pin">${PIN}</span><span class="pl-t"><b></b><small></small></span><button type="button" aria-label="Kaldır">✕</button></div>`); pv = $('pLoc'); pv.querySelector('button').onclick = dmLocClear; }
+      pv.querySelector('b').textContent = '📍 ' + dmx('locReady'); pv.querySelector('small').textContent = [accTxt(l.acc), dmx('cap')].filter(Boolean).join(' · '); pv.hidden = false;
+      form.classList.add('has-txt'); const inp = $('dmIn'); if (inp) inp.placeholder = dmx('cap');
+    }, err => { btn.classList.remove('busy'); toast(err && err.code === 1 ? dmx('locDeny') : err && err.code === 3 ? dmx('locSlow') : dmx('locOff')); },
+    { enableHighAccuracy:true, timeout:20000, maximumAge:30000 });
+  };
+}
+function dmLocClear(){ MSG.ploc = null; const pv = $('pLoc'); if (pv) pv.hidden = true; const inp = $('dmIn'); if (inp && !MSG.pimg) inp.placeholder = ot('msgPh');
+  const form = $('chatFoot') && $('chatFoot').querySelector('form.composer[data-c="dmIn"]'); if (form && !MSG.pimg) form.classList.toggle('has-txt', !!(inp && inp.value.trim())); }
+document.addEventListener('input', e => { if (e.target && e.target.id === 'dmIn' && MSG.ploc){ const f = e.target.form; if (f) f.classList.add('has-txt'); } }, true);
+/* uzun basıp seçerken konum bağlantısı açılmasın */
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#chatList .locc'); if (a && SEL.id) e.preventDefault(); }, true);
+{ const _oc = openChat; openChat = function(){ MSG.ploc = null; const r = _oc.apply(this, arguments); try { locAttach(); } catch(_){} return r; }; }
+{ const _cp = closePage; closePage = function(id){ if (id === 'chatPage') try { dmLocClear(); } catch(_){} return _cp.apply(this, arguments); }; }
 </script>
 </body>
 </html>
