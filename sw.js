@@ -1,5 +1,5 @@
 // İsim Zinciri: önce internetten yeni sürümü al, internet yoksa kayıtlı sürümü aç
-const C = 'isim-zinciri-v202', WPC = 'iz-duvar-v1';
+const C = 'isim-zinciri-v203', WPC = 'iz-duvar-v1';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.json', './logo2-192.png', './logo2-512.png', './logo2-maskable.png', './logo2-apple.png'].map(u => new Request(u, { cache:'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
@@ -23,11 +23,12 @@ self.addEventListener('push', e => {
   try { const j = e.data ? e.data.json() : {}; d = j.data || j; } catch(_){}
   if (!d.title) return;
   // Uygulama şu an ekranda açıksa (davet zaten uygulamanın içinde görünür) çift bildirim gösterme
+  const isDm = dmOf(d);   // v203: mesaj bildirimi türünden, bağlantısından (?dm=) ya da etiketinden (dm-) tanınır
   const show = () => uiLang().then(ui => self.registration.showNotification(d.title, {
     body: d.body || '', icon: 'logo2-192.png', badge: 'logo2-192.png', tag: d.tag || d.type, renotify: true,
-    requireInteraction: d.type === 'invite', vibrate: [200, 100, 200], data: { url: d.url || './', type: d.type || '' },
+    requireInteraction: d.type === 'invite', vibrate: [200, 100, 200], data: { url: d.url || './', type: isDm ? 'dm' : (d.type || '') },
     // v202: mesaj bildiriminde "Cevapla" ve "Okundu olarak işaretle"
-    actions: d.type === 'dm' ? [{ action:'reply', title:DML[ui].reply }, { action:'read', title:DML[ui].read }]
+    actions: isDm ? [{ action:'reply', title:DML[ui].reply }, { action:'read', title:DML[ui].read }]
       : d.a1 ? [{ action:'go', title:d.a1 }, { action:'no', title:d.a2 || '✕' }] : [] }));
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     const vis = list.some(c => c.visibilityState === 'visible' && c.url.startsWith(self.registration.scope));
@@ -53,6 +54,17 @@ function openUrl(u){
 }
 /* ---- v202: bildirimden "okundu" işaretleme (uygulama kapalıyken) ----
    Uygulamanın telefonda sakladığı giriş bilgisi kullanılır; gizli anahtar yoktur (Firebase web anahtarı herkese açıktır). */
+function dmOf(d){ return d.type === 'dm' || /[?&]dm=/.test(String(d.url || '')) || /^dm-/.test(String(d.tag || '')); }
+function dmNote(ui, title, body, url){
+  return self.registration.showNotification(title, { body, icon:'logo2-192.png', badge:'logo2-192.png', tag:'dm-test', renotify:true, vibrate:[200, 100, 200],
+    data:{ url, type:'dm' }, actions:[{ action:'reply', title:DML[ui].reply }, { action:'read', title:DML[ui].read }] });
+}
+/* v203: Ayarlar'daki teşhis — bildirim kodunun sürümü ve deneme mesaj bildirimi */
+self.addEventListener('message', e => {
+  const m = e.data || {};
+  if (m.iz === 'swv' && e.source) e.source.postMessage({ iz:'swv', v:C, max:(self.Notification && Notification.maxActions) || 0 });
+  if (m.iz === 'testdm') e.waitUntil(uiLang().then(ui => dmNote(ui, m.title || '💬 Deneme', m.body || '', m.url || './?dm=test')));
+});
 const FB_KEY = 'AIzaSyCT9rG7VHOzsX5u5zzTRNEGNXjRjMtyMfM', FB_PID = 'isim-zinciri-aeb8d';
 const DML = { tr:{ reply:'Cevapla', read:'Okundu olarak işaretle' }, az:{ reply:'Cavab ver', read:'Oxundu kimi qeyd et' } };
 function uiLang(){ return caches.open('iz-meta').then(c => c.match('./__ui')).then(r => r ? r.text() : 'tr').then(v => v === 'az' ? 'az' : 'tr').catch(() => 'tr'); }

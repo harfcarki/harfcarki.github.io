@@ -2372,7 +2372,7 @@ form.og-type .hint-btn .hb-n{min-width:15px;height:15px;font-size:10px;line-heig
             </ul>
             <button class="btn ghost sm" id="setHow" data-i18n="howBtn" style="margin:4px 0 10px">❓ Nasıl oynanır?</button><br>
             <a class="linkbtn" href="gizlilik.html" target="_blank" rel="noopener" data-i18n="privLink" style="display:inline-block;margin-bottom:8px">🔒 Gizlilik politikası</a><br>
-            <small id="appVer" style="display:block;font-weight:800;margin-bottom:2px"></small><small data-i18n="aboutVer">Sürüm 1.0 · Eklediğin isimler bu cihazda saklanır.</small>
+            <small id="appVer" style="display:block;font-weight:800;margin-bottom:2px"></small><small id="swVer" style="display:block;opacity:.75;margin-bottom:2px"></small><button type="button" class="linkbtn" id="testDm" style="margin:2px 0 6px;font-size:13px">🔔 Mesaj bildirimini dene</button><small data-i18n="aboutVer">Sürüm 1.0 · Eklediğin isimler bu cihazda saklanır.</small>
           </div>
         </div>
       </section>
@@ -3727,7 +3727,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '202';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '203';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -6121,7 +6121,21 @@ function runNavWant(){
     setTimeout(go, 300); }
 }
 try { const q = new URLSearchParams(location.search); if (q.get('arkadas') || q.get('panel') || q.get('mesaj') || q.get('dm') || q.get('bildirim')){ navWant = q.get('arkadas') ? 'friends' : q.get('panel') ? 'panel' : q.get('dm') ? 'dm:' + q.get('dm') + (q.get('yaz') ? ':yaz' : '') : q.get('bildirim') ? 'nt' : 'msg'; history.replaceState(null, '', location.pathname); } } catch(_){}
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.iz === 'nav') handleNav(e.data.url); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.iz === 'nav') handleNav(e.data.url);
+  if (e.data && e.data.iz === 'swv'){ const el = $('swVer'); if (el) el.textContent = (settings.ui === 'az' ? 'Bildiriş kodu: ' : 'Bildirim kodu: ') + String(e.data.v || '?').replace('isim-zinciri-', '') + ' · düğme desteği: ' + (e.data.max || 0); } });
+/* v203: Ayarlar'da bildirim kodunun sürümü + deneme mesaj bildirimi (düğmeler görünüyor mu?) */
+function swAsk(){ try { navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage({ iz:'swv' })); } catch(_){} }
+if ('serviceWorker' in navigator) setTimeout(swAsk, 1500);
+$('testDm').onclick = async () => {
+  try {
+    if (!('Notification' in window)){ toast(ot('pushNo')); return; }
+    let p = Notification.permission; if (p === 'default') p = await Notification.requestPermission();
+    if (p !== 'granted'){ toast(ot('pushDenied')); return; }
+    const r = await navigator.serviceWorker.ready; swAsk();
+    r.active.postMessage({ iz:'testdm', title:'💬 @' + ((profile && profile.username) || 'Harf Çarkı'), body:settings.ui === 'az' ? 'Bu sınaq mesaj bildirişidir. Düymələr görünür?' : 'Bu bir deneme mesaj bildirimidir. Düğmeler görünüyor mu?', url:'./' });
+    toast(settings.ui === 'az' ? 'Bildiriş paneline bax' : 'Bildirim paneline bak');
+  } catch(e){ toast('Hata: ' + (e && e.message || e)); }
+};
 /* v202: bildirimdeki "Cevapla / Okundu" düğmeleri uygulamanın dilinde çıksın */
 function uiToSw(){ try { caches.open('iz-meta').then(c => c.put('./__ui', new Response(settings.ui === 'az' ? 'az' : 'tr'))).catch(() => {}); } catch(_){} }
 uiToSw(); document.addEventListener('visibilitychange', () => { if (document.hidden) uiToSw(); });
