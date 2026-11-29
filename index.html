@@ -2101,8 +2101,8 @@
 .og-type .hint-btn.off{opacity:.35;filter:grayscale(.7)}
 .og-type .hint-btn .hb-n{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--gold);color:#28241e;font:800 10.5px/16px Inter,sans-serif;font-style:normal}
 .og-type .hint-btn .hb-n:empty{display:none}
-.og-type:has(.hint-btn) input{padding-right:50px!important}
-.og-type .hint-pat{position:absolute;right:50px;top:50%;transform:translateY(-50%);z-index:3;display:flex;gap:4px;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;
+.og-type:has(.hint-btn) input{padding-right:94px!important}
+.og-type .hint-pat{position:absolute;right:92px;top:50%;transform:translateY(-50%);z-index:3;display:flex;gap:4px;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;
   background:color-mix(in srgb, var(--gold) 16%, var(--card));border:1.5px solid var(--gold);animation:hpIn .25s ease}
 .og-type .hint-pat[hidden]{display:none}
 .og-type .hint-pat .hp-c{display:block;font-size:14.5px;font-weight:800;letter-spacing:.3px;color:var(--ink);min-width:9px;text-align:center;line-height:1.2;margin:0;padding:0}
@@ -2198,6 +2198,15 @@ form.og-type .hint-btn .hb-n{min-width:15px;height:15px;font-size:10px;line-heig
 .rbar .rb-t b{display:block;font-size:12.5px;color:var(--accent)}
 .rbar .rb-t span{display:block;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rbar button{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
+
+/* v213: yazı satırında yuvarlak gönder düğmesi; klavyede boşluk tüm satır */
+.hkb-k.sp{flex:1 1 auto!important}
+form.og-type .snd-btn{position:absolute;right:48px;top:50%;transform:translateY(-50%);width:34px!important;height:34px!important;min-width:34px!important;max-width:34px!important;min-height:34px!important;max-height:34px!important;
+  aspect-ratio:1/1;flex:none!important;padding:0!important;margin:0!important;border:0;border-radius:50%!important;display:grid!important;place-items:center;z-index:3;cursor:pointer;box-sizing:border-box!important;
+  background:var(--grad,var(--accent));color:#fff;box-shadow:0 3px 10px rgba(47,111,94,.35);transition:opacity .18s, filter .18s, transform .12s}
+form.og-type .snd-btn svg{width:17px;height:17px;transform:translateX(1.5px)}
+form.og-type .snd-btn:active:not(:disabled){transform:translateY(-50%) scale(.9)}
+form.og-type .snd-btn:disabled{opacity:.35;filter:grayscale(.8);box-shadow:none;cursor:default}
 </style>
 </head>
 <body>
@@ -2244,7 +2253,7 @@ form.og-type .hint-btn .hb-n{min-width:15px;height:15px;font-size:10px;line-heig
       
     </div>
     <div class="off-acts" id="offActs">
-      <form class="og-type" id="form" autocomplete="off"><input id="input" placeholder="Kaydırarak ismi yaz…" data-i18n-ph="typeName" autocomplete="off" dir="auto"><button type="button" class="hint-btn" data-hint aria-label="İpucu">💡<i class="hb-n"></i></button><span class="hint-pat" hidden></span><button class="abtn ok" type="submit" data-i18n="sendName">Gönder</button></form>
+      <form class="og-type" id="form" autocomplete="off"><input id="input" placeholder="Kaydırarak ismi yaz…" data-i18n-ph="typeName" autocomplete="off" dir="auto"><button type="submit" class="snd-btn" aria-label="Gönder" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a.99.99 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg></button><button type="button" class="hint-btn" data-hint aria-label="İpucu">💡<i class="hb-n"></i></button><span class="hint-pat" hidden></span><button class="abtn ok" type="submit" data-i18n="sendName">Gönder</button></form>
     </div>
     <div class="off-chat" id="offChat"></div>
     <div class="timer" id="timer"><i id="timerBar"></i></div>
@@ -3810,7 +3819,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '212';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '215';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -5963,7 +5972,7 @@ function placeChat(inGame){
   if (inGame && slot){ if (c.parentNode !== slot) slot.appendChild(c); }
   else { const b = $('rmBody'); if (b && c.parentNode !== b.parentNode) b.parentNode.insertBefore(c, b.nextSibling); }
 }
-function ogRow(off){ return `<div class="og-row${off ? ' off' : ''}"><form class="og-type" id="ogType" autocomplete="off"><input id="ogIn"${off ? ' disabled' : ''} placeholder="${escH(ot('typeName'))}" autocomplete="off" dir="auto"><button type="button" class="hint-btn" data-hint aria-label="İpucu">💡<i class="hb-n"></i></button><span class="hint-pat" hidden></span><button class="abtn ok" type="submit"${off ? ' disabled' : ''}>${ot('sendName')}</button></form></div>`; }
+function ogRow(off){ return `<div class="og-row${off ? ' off' : ''}"><form class="og-type" id="ogType" autocomplete="off"><input id="ogIn"${off ? ' disabled' : ''} placeholder="${escH(ot('typeName'))}" autocomplete="off" dir="auto"><button type="submit" class="snd-btn" aria-label="Gönder" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a.99.99 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg></button><button type="button" class="hint-btn" data-hint aria-label="İpucu">💡<i class="hb-n"></i></button><span class="hint-pat" hidden></span><button class="abtn ok" type="submit"${off ? ' disabled' : ''}>${ot('sendName')}</button></form></div>`; }
 function buildGameUI(){
   placeChat(false);
   $('rmBody').innerHTML = `<div class="og">
@@ -6999,7 +7008,7 @@ function kbBuild(){
   const L = kbL(), R = KB_ROWS[L], k = c => `<div class="hkb-k" data-k="${c}">${c.toLocaleUpperCase(L)}</div>`;
   KB.lng = L;
   KB.el.innerHTML = R.map((r, i) => `<div class="hkb-r">${[...r].map(k).join('')}${i === 2 ? `<div class="hkb-k fn bs" data-k="bs" aria-label="sil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></svg></div>` : ''}</div>`).join('')
-    + `<div class="hkb-r"><div class="hkb-k fn sp" data-k="sp">${settings.ui === 'az' ? 'boşluq' : 'boşluk'}</div><div class="hkb-k en" data-k="en">${escH(ot('sendName'))}</div></div><canvas class="hkb-tr"></canvas>`;
+    + `<div class="hkb-r"><div class="hkb-k fn sp" data-k="sp">${settings.ui === 'az' ? 'boşluq' : 'boşluk'}</div></div><canvas class="hkb-tr"></canvas>`;
   kbSug([]);
 }
 function kbSync(){
@@ -7291,7 +7300,7 @@ function hintSync(){
   const P0 = HINT.pat, showP = !!(P0 && c && c.turnKey === P0.key && on);
   if (pat){ if (showP){ const h = P0.pat.map(ch => `<span class="hp-c">${escH(ch)}</span>`).join(''); if (pat._h !== h){ pat._h = h; pat.innerHTML = h; pat.title = hx('tap'); } }
     if (pat.hidden === showP) pat.hidden = !showP;
-    const { inp } = hintEls(), pr = showP ? (pat.offsetWidth + 58) + 'px' : ''; if (inp && inp.style.paddingRight !== pr) inp.style.setProperty('padding-right', pr, pr ? 'important' : ''); }
+    const { inp } = hintEls(), pr = showP ? (pat.offsetWidth + 100) + 'px' : ''; if (inp && inp.style.paddingRight !== pr) inp.style.setProperty('padding-right', pr, pr ? 'important' : ''); }
   if (!on) hintMenuClose();
 }
 function hintMenuClose(){ const m = $('hintMenu'); if (m) m.remove(); }
@@ -7619,6 +7628,13 @@ document.addEventListener('scroll', () => { if (SEL.id) selPos(); }, true);
   if (id === 'chatPage' && SEL.id){ selClose(); try { armBack(); } catch(_){} return; }
   if (id === 'chatPage'){ selClose(); dmReplyClear(); } return _cp.apply(this, arguments); }; }
 { const _oc = openChat; openChat = function(){ selClose(); dmReplyClear(); const a = $('rBar'); if (a) a.remove(); return _oc.apply(this, arguments); }; }
+</script>
+<script>
+/* v213: gönder düğmesi yazı yokken pasif, yazınca aktif (klavyeden yazılanlar da dahil) */
+function sndSync(){ document.querySelectorAll('form.og-type .snd-btn').forEach(b => { const i = b.form && b.form.querySelector('input'); const on = !!(i && !i.disabled && (i.value || '').trim()); if (b.disabled === on) b.disabled = !on; }); }
+setInterval(sndSync, 150); document.addEventListener('input', sndSync, true); document.addEventListener('submit', () => setTimeout(sndSync, 30), true);
+/* gönder düğmesine basınca yazı satırındaki imleç kaybolmasın */
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('form.og-type .snd-btn')) e.preventDefault(); }, true);
 </script>
 </body>
 </html>
