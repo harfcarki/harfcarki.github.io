@@ -2099,7 +2099,7 @@
   display:grid;place-items:center;font-size:18px;line-height:1;background:color-mix(in srgb, var(--gold) 22%, transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--gold) 70%, transparent);transition:opacity .2s, transform .15s}
 .og-type .hint-btn:active{transform:translateY(-50%) scale(.92)}
 .og-type .hint-btn.off{opacity:.35;filter:grayscale(.7)}
-.og-type .hint-btn .hb-n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--gold);color:#28241e;font:800 10.5px/16px Inter,sans-serif;font-style:normal}
+.og-type .hint-btn .hb-n{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--gold);color:#28241e;font:800 10.5px/16px Inter,sans-serif;font-style:normal}
 .og-type .hint-btn .hb-n:empty{display:none}
 .og-type:has(.hint-btn) input{padding-right:50px!important}
 .og-type .hint-pat{position:absolute;right:50px;top:50%;transform:translateY(-50%);z-index:3;display:flex;gap:4px;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;
@@ -2116,6 +2116,12 @@
 .hint-menu .hm-it small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
 .hint-menu .hm-it:disabled{opacity:.45;cursor:default}
 .hint-menu .hm-it:not(:disabled):active{background:var(--accent-2)}
+
+/* v201: lamba her satırda tam yuvarlak ve satırın içinde kalsın */
+form.og-type .hint-btn,#ogActs .og-row form.og-type .hint-btn,body.playing .off-acts form.og-type .hint-btn{width:34px!important;height:34px!important;min-width:34px!important;max-width:34px!important;min-height:34px!important;max-height:34px!important;
+  aspect-ratio:1/1;flex:none!important;align-self:auto!important;padding:0!important;margin:0!important;border-radius:50%!important;top:50%!important;bottom:auto!important;right:7px!important;transform:translateY(-50%)!important;box-sizing:border-box!important}
+form.og-type .hint-btn:active{transform:translateY(-50%) scale(.92)!important}
+form.og-type .hint-btn .hb-n{min-width:15px;height:15px;font-size:10px;line-height:15px;padding:0 3px}
 </style>
 </head>
 <body>
@@ -3721,7 +3727,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '200';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '201';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
