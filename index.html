@@ -2092,6 +2092,30 @@
   /* v194: isim satırında imleç görünür, seçim serbest */
   #input,#ogIn{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default;caret-color:var(--accent);cursor:text}
 
+
+/* v200: 💡 İpucu lambası */
+.og-type{position:relative}
+.og-type .hint-btn{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;padding:0;cursor:pointer;z-index:3;
+  display:grid;place-items:center;font-size:18px;line-height:1;background:color-mix(in srgb, var(--gold) 22%, transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--gold) 70%, transparent);transition:opacity .2s, transform .15s}
+.og-type .hint-btn:active{transform:translateY(-50%) scale(.92)}
+.og-type .hint-btn.off{opacity:.35;filter:grayscale(.7)}
+.og-type .hint-btn .hb-n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--gold);color:#28241e;font:800 10.5px/16px Inter,sans-serif;font-style:normal}
+.og-type .hint-btn .hb-n:empty{display:none}
+.og-type:has(.hint-btn) input{padding-right:50px!important}
+.og-type .hint-pat{position:absolute;right:50px;top:50%;transform:translateY(-50%);z-index:3;display:flex;gap:4px;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  background:color-mix(in srgb, var(--gold) 16%, var(--card));border:1.5px solid var(--gold);animation:hpIn .25s ease}
+.og-type .hint-pat[hidden]{display:none}
+.og-type .hint-pat .hp-c{display:block;font-size:14.5px;font-weight:800;letter-spacing:.3px;color:var(--ink);min-width:9px;text-align:center;line-height:1.2;margin:0;padding:0}
+.og-type .hint-pat{height:auto!important;min-height:0!important;max-height:30px;align-items:center;flex:none!important;width:auto!important}
+@keyframes hpIn{from{opacity:0;transform:translateY(-50%) scale(.8)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+.hint-menu{position:fixed;z-index:80;width:min(84vw,300px);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.28);animation:hpIn2 .18s ease}
+@keyframes hpIn2{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hint-menu .hm-h{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:4px 8px 6px}
+.hint-menu .hm-it{display:block;width:100%;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:6px;cursor:pointer;font:inherit;color:var(--ink)}
+.hint-menu .hm-it b{display:block;font-size:15px}
+.hint-menu .hm-it small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.hint-menu .hm-it:disabled{opacity:.45;cursor:default}
+.hint-menu .hm-it:not(:disabled):active{background:var(--accent-2)}
 </style>
 </head>
 <body>
@@ -2138,7 +2162,7 @@
       
     </div>
     <div class="off-acts" id="offActs">
-      <form class="og-type" id="form" autocomplete="off"><input id="input" placeholder="Kaydırarak ismi yaz…" data-i18n-ph="typeName" autocomplete="off" dir="auto"><button class="abtn ok" type="submit" data-i18n="sendName">Gönder</button></form>
+      <form class="og-type" id="form" autocomplete="off"><input id="input" placeholder="Kaydırarak ismi yaz…" data-i18n-ph="typeName" autocomplete="off" dir="auto"><button type="button" class="hint-btn" data-hint aria-label="İpucu">💡<i class="hb-n"></i></button><span class="hint-pat" hidden></span><button class="abtn ok" type="submit" data-i18n="sendName">Gönder</button></form>
     </div>
     <div class="off-chat" id="offChat"></div>
     <div class="timer" id="timer"><i id="timerBar"></i></div>
@@ -2880,7 +2904,7 @@ const P = () => settings.players.length;
 const pname = i => settings.players[i] || '';
 function resetPlayers(){ totals = settings.players.map(() => 0); alive = settings.players.map(() => true); turn = 0; startTurn = 0; }
 function nextAlive(i){ const n = P(); for (let k = 1; k <= n; k++){ const j = (i + k) % n; if (alive[j]) return j; } return i; }
-function roundScore(i){ return names.filter(n => n.by === i && !n.wrong && !n.unk && !n.rep).reduce((a, n) => a + (n.fast ? 2 : 1), 0); }
+function roundScore(i){ return names.filter(n => n.by === i && !n.wrong && !n.unk && !n.rep).reduce((a, n) => a + (n.hint ? 0 : n.fast ? 2 : 1), 0); }   // v200: 💡 ipucuyla verilen isim puan getirmez
 /* Hız bonusu: sıra geldikten sonra ilk 3 sn içinde doğru cevap +1 ekstra puan (ses tanıma gecikmesi için 0,6 sn pay) */
 const FAST_MS = 3600;
 function renderOffStatus(){
@@ -3143,7 +3167,7 @@ document.addEventListener('visibilitychange', () => { if (ONL) return; if (docum
 function resetSession(){
   osFlush(true); OS.counted = false;
   statFlush(); stopListening(); timerStop();
-  used.clear(); current = null; roundNo = 0; names = []; statIdx = 0; statCounted = false; hub.textContent = '?'; roundOver = false; resetPlayers(); setPlaying(); keepAwake(false);
+  used.clear(); current = null; roundNo = 0; names = []; try { HINT.offG++; } catch(_){} statIdx = 0; statCounted = false; hub.textContent = '?'; roundOver = false; resetPlayers(); setPlaying(); keepAwake(false);
   $('spinLabel').textContent = t('spin');
   $('legend').style.display = NAMESET[lang] ? 'flex' : 'none';
   drawWheel(); renderList();
@@ -3201,7 +3225,7 @@ function nearFix(k, exp){
   for (const [n, s2] of L){ const d = lev(sk, s2); if (d < bd){ bd = d; best = n; tie = false; } else if (d === bd) tie = true; }
   return best && bd <= max && !(tie && bd > 0) ? best : null;
 }
-function addName(words){
+function addName(words, hint){
   if (roundOver && !ONL) return;
   const loc = LANGS[lang].locale;
   const heardText = words.join(' ');
@@ -3209,9 +3233,9 @@ function addName(words){
   k = words.map(w => keyOf(w)).join(' ');                    // v193: düzeltme yok, ne yazıldıysa o
   const pretty = k.split(' ').map(p => p.charAt(0).toLocaleUpperCase(loc) + p.slice(1)).join(' ');
   const heard = keyOf(heardText) !== k ? heardText : null;
-  if (ONL){ onlineSay(k, pretty); return; }
-  const fast = !!tStart && tRaf && performance.now() - SAY_LAG - tStart <= FAST_MS;
-  names.push({ text: pretty, key: k, heard, by: P() ? turn : -1, fast });
+  if (ONL){ onlineSay(k, pretty, hint); return; }
+  const fast = !hint && !!tStart && tRaf && performance.now() - SAY_LAG - tStart <= FAST_MS;
+  names.push({ text: pretty, key: k, heard, by: P() ? turn : -1, fast, ...(hint ? { hint:true } : {}) });
   recompute();
   const n = names[names.length-1];
   if (n.fast && !n.wrong && !n.unk && !n.rep) ptsFloat(2, true, $('wheel').parentNode);
@@ -3270,7 +3294,7 @@ function nameHtml0(n){
 function renderList(){
   try { if (!ONL && current && !roundOver && !spinning){ const nx = expectedLetter(); if (nx && hub.textContent !== nx){ hub.textContent = nx; hub.classList.add('pop'); setTimeout(() => hub.classList.remove('pop'), 300); } } } catch(_){}
   renderSaid('offSaid', names.map((n, i) => { const ok = !n.wrong && !n.unk && !n.rep, sg = lang + ':' + n.key;
-      return { id:i, f:ok ? headKey(n.key) : '', k:n.wrong ? 'wrong' : n.rep ? 'rep' : n.unk ? 'unk' : 'ok', name:nameHtml(n),
+      return { id:i, f:ok ? headKey(n.key) : '', k:n.wrong ? 'wrong' : n.rep ? 'rep' : n.unk ? 'unk' : 'ok', name:(n.hint ? '💡 ' : '') + nameHtml(n),
         by:n.by >= 0 && pname(n.by) ? escH(pname(n.by)) : '', tag:n.wrong ? escH(t('wrong', n.exp)) : n.rep ? escH(t('rep')) : n.unk ? escH(t('unk')) + ` <button class="sug" data-s="${i}"${sugSent.has(sg) ? ' disabled' : ''}>${sugSent.has(sg) ? escH(t('sugSent')) : '💡 ' + escH(t('sugBtn'))}</button>` : '',
         tools:`<button class="x" data-i="${i}" aria-label="Sil">×</button>` }; }).reverse(), names.filter(n => !n.wrong && !n.unk && !n.rep).length);
   { const ok3 = names.map((n, i) => [n, i]).slice(-3).reverse();
@@ -3697,7 +3721,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '199';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '200';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -5711,7 +5735,7 @@ async function doSpin(){
 }
 
 /* --- Söylenen isim (sadece sırası gelen oyuncunun telefonu gönderir) --- */
-async function onlineSay(k, pretty){
+async function onlineSay(k, pretty, hint){
   const lag = SAY_LAG;
   const r0 = OL.room; if (!r0 || r0.phase !== 'turn' || r0.turn !== me.uid) return;
   const { F, db } = FB;
@@ -5721,8 +5745,8 @@ async function onlineSay(k, pretty){
       const r = s.data(); if (r.phase !== 'turn' || r.turn !== me.uid || srvNow() < r.turnAt - 800) return;
       const seen = new Set((r.names || []).filter(n => n.s === 'ok').map(n => headKey(n.k)));
       const st = firstChar(k) !== r.need ? 'wrong' : !isKnown(k) ? 'unk' : seen.has(headKey(k)) ? 'rep' : 'ok';
-      const fast = st === 'ok' && srvNow() - lag - r.turnAt <= FAST_MS, pv = ptsOf(r) + (fast ? 1 : 0);
-      const names = [...(r.names || []), { k, t:pretty, by:me.uid, s:st, need:r.need, ...(st === 'ok' ? { p:pv } : {}), ...(fast ? { fast:1 } : {}) }].slice(-80);
+      const fast = !hint && st === 'ok' && srvNow() - lag - r.turnAt <= FAST_MS, pv = hint ? 0 : ptsOf(r) + (fast ? 1 : 0);   // v200: 💡 ipucuyla verilen isim puan getirmez
+      const names = [...(r.names || []), { k, t:pretty, by:me.uid, s:st, need:r.need, ...(st === 'ok' ? { p:pv } : {}), ...(fast ? { fast:1 } : {}), ...(hint ? { hint:1 } : {}) }].slice(-80);
       const upd = { names };
       if (st === 'ok'){ upd['scores.' + me.uid] = F.increment(pv); upd.need = lastLetter(k); upd.turn = tNext(r, r.alive, me.uid); upd.turnAt = srvNow(); }
       tx.update(roomRef(), upd);
@@ -5765,7 +5789,7 @@ function stageWatch(r){
   if ((r.phase === 'spin' || r.phase === 'end') && r.last && (r.last.winner || r.last.wteam) && now - (r.phaseAt || 0) < 8000){
     const k = r.gid + ':w' + r.last.round; if (GR.winK !== k){ GR.winK = k; stageFx('win', r); } }
   const nm = r.names || [], last = nm[nm.length - 1], nk = r.gid + ':' + r.round + ':' + nm.length;
-  if (GR.nmK && GR.nmK !== nk && last && last.s === 'ok' && r.phase === 'turn') ptsFloat(last.p || 1, !!last.fast);
+  if (GR.nmK && GR.nmK !== nk && last && last.s === 'ok' && !last.hint && r.phase === 'turn') ptsFloat(last.p || 1, !!last.fast);
   GR.nmK = nk;
   const chip = $('ogPtsChip'); if (chip){ const v = r.phase === 'turn' ? ptsOf(r) : 0; chip.textContent = v ? ot('ptsChip', v) : ''; chip.className = 'pts-chip' + (st ? ' s-' + st : ''); chip.hidden = !v;
     const c2 = $('ogPtsChip2'); if (c2){ c2.textContent = chip.textContent; c2.className = chip.className; c2.hidden = chip.hidden; } }
@@ -5846,7 +5870,7 @@ function placeChat(inGame){
   if (inGame && slot){ if (c.parentNode !== slot) slot.appendChild(c); }
   else { const b = $('rmBody'); if (b && c.parentNode !== b.parentNode) b.parentNode.insertBefore(c, b.nextSibling); }
 }
-function ogRow(off){ return `<div class="og-row${off ? ' off' : ''}"><form class="og-type" id="ogType" autocomplete="off"><input id="ogIn"${off ? ' disabled' : ''} placeholder="${escH(ot('typeName'))}" autocomplete="off" dir="auto"><button class="abtn ok" type="submit"${off ? ' disabled' : ''}>${ot('sendName')}</button></form></div>`; }
+function ogRow(off){ return `<div class="og-row${off ? ' off' : ''}"><form class="og-type" id="ogType" autocomplete="off"><input id="ogIn"${off ? ' disabled' : ''} placeholder="${escH(ot('typeName'))}" autocomplete="off" dir="auto"><button type="button" class="hint-btn" data-hint aria-label="İpucu">💡<i class="hb-n"></i></button><span class="hint-pat" hidden></span><button class="abtn ok" type="submit"${off ? ' disabled' : ''}>${ot('sendName')}</button></form></div>`; }
 function buildGameUI(){
   placeChat(false);
   $('rmBody').innerHTML = `<div class="og">
@@ -5924,7 +5948,7 @@ function renderGame(){
     GR.flashK = k; }
   renderSaid('ogSaid', names.map((n, i) => n.s === 'out'
       ? { id:i, k:'out', name:escH(ot(n.why === 'left' ? 'outLeft' : n.why === 'quit' ? 'outQuit' : n.why === 'kick' ? 'outKick' : n.why === 'conn' ? 'outConn' : 'outTime', n.nm || pname2(r, n.by))) }
-      : { id:i, f:n.s === 'ok' ? headKey(n.k) : '', k:n.s, name:n.s === 'ok' && n.k ? nameHtml({ text:n.t, key:n.k }) : escH(n.t), by:'@' + escH(pname2(r, n.by)), pts:n.s === 'ok' ? (n.p || 1) : 0,
+      : { id:i, f:n.s === 'ok' ? headKey(n.k) : '', k:n.s, name:(n.hint ? '💡 ' : '') + (n.s === 'ok' && n.k ? nameHtml({ text:n.t, key:n.k }) : escH(n.t)), by:'@' + escH(pname2(r, n.by)), pts:n.s === 'ok' && !n.hint ? (n.p || 1) : 0,
           tag:n.s === 'wrong' ? escH(t('wrong', n.need)) : n.s === 'rep' ? escH(t('rep')) : n.s === 'unk' ? escH(t('unk')) : '' }).reverse(), names.filter(n => n.s === 'ok').length);
   if (ogLNew){ const ol = $('ogList'); ol.parentElement.scrollTop = ol.parentElement.scrollHeight; }
   // Eylem ve durum
@@ -7051,6 +7075,97 @@ kbInit(); setInterval(kbSync, 500);
   document.addEventListener('selectstart', e => { if (!editable(e.target)) e.preventDefault(); }, { capture:true });
   document.addEventListener('dragstart', e => { if (!editable(e.target)) e.preventDefault(); }, { capture:true });
 })();
+</script>
+
+<script>
+/* ===================== v200: 💡 İpucu lambası (tek telefon + online, bütün modlar) =====================
+   Yazı satırının sağındaki lamba → küçük menü:
+   🔤 Harf ver  — her turda 1: uygun bir ismin uzunluğunu ve harflerinin ~%45'ini gösterir (A _ M _ T); desene dokununca baştaki harfler satıra geçer.
+   💡 İsmi ver — her oyunda 1: doğru ismi senin yerine gönderir; puan getirmez, elenmekten kurtarır, listede 💡 ile görünür. */
+var HINT = { offG:1, full:{}, let:{}, pat:null, cache:{} };
+const HX = {
+  tr:{ title:'İpucu', letT:'🔤 Harf ver', letS:'Her turda 1 kez. İsmin uzunluğunu ve harflerinin yarıya yakınını gösterir.', fullT:'💡 İsmi ver', fullS:'Her oyunda 1 kez. Doğru ismi senin yerine yazar. Puan kazandırmaz, elenmekten kurtarır.',
+       used:'Kullanıldı', wait:'Sıra sende olunca kullanabilirsin', none:'Bu harfle verilecek isim kalmadı', tap:'Dokun: baştaki harfler satıra geçsin' },
+  az:{ title:'İpucu', letT:'🔤 Hərf ver', letS:'Hər turda 1 dəfə. Adın uzunluğunu və hərflərinin yarıya yaxınını göstərir.', fullT:'💡 Adı ver', fullS:'Hər oyunda 1 dəfə. Düzgün adı sənin yerinə yazır. Xal qazandırmır, elenməkdən qurtarır.',
+       used:'İstifadə olunub', wait:'Növbə səndə olanda istifadə edə bilərsən', none:'Bu hərflə veriləcək ad qalmayıb', tap:'Toxun: baştakı hərflər sətrə keçsin' }
+};
+const hx = k => (HX[settings.ui === 'az' ? 'az' : 'tr'] || HX.tr)[k];
+function hintCtx(){
+  if (ONL){ const r = OL.room; if (!r || r.status !== 'play') return null;
+    return { game:'on:' + OL.code + ':' + r.gid, who:me && me.uid, round:r.round || 0, turnKey:'on:' + r.gid + ':' + r.turnAt, need:r.need || r.letter,
+      active:r.phase === 'turn' && r.turn === (me && me.uid) && srvNow() >= r.turnAt }; }
+  const who = P() ? turn : -1, base = { game:'off:' + HINT.offG, who, round:roundNo };
+  if (!current || roundOver || spinning) return { ...base, active:false };
+  const vc = names.filter(n => !n.wrong && !n.unk && !n.rep).length;
+  return { ...base, turnKey:'off:' + HINT.offG + ':' + roundNo + ':' + who + ':' + vc, need:expectedLetter(), active:true };
+}
+const hintFullK = c => c.game + '|' + c.who, hintLetK = c => c.game + '|' + c.who + '|' + c.round;
+function hintPick(need){
+  const S = NAMESET[lang]; if (!S || !need) return null;
+  const said = new Set([...saidKeys()].map(headKey)), ck = lang + '|' + need + '|' + S.size;
+  const L = HINT.cache[ck] || (HINT.cache[ck] = [...S].filter(n => !n.includes(' ') && firstChar(n) === need && [...n].length >= 3 && [...n].length <= 9));
+  const free = L.filter(n => !said.has(headKey(n)) && isKnown(n)); if (!free.length) return null;
+  const com = free.filter(n => KB_COMMON.has(n)), pool = com.length ? com : free;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function hintMakePat(w){
+  const c = [...w], n = c.length, want = Math.max(2, Math.round(n * .45)), show = new Set([0]);
+  const rest = [...Array(n - 1).keys()].map(i => i + 1); for (let i = rest.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  while (show.size < Math.min(want, n)) show.add(rest.pop());
+  if ([...show].every(i => i === 0) && n > 1) show.add(n - 1);
+  const loc = (LANGS[lang] || LANGS.tr).locale;
+  return c.map((ch, i) => show.has(i) ? ch.toLocaleUpperCase(loc) : '_');
+}
+function hintEls(){ const f = ONL ? $('ogType') : $('form'); return f ? { btn:f.querySelector('.hint-btn'), pat:f.querySelector('.hint-pat'), inp:f.querySelector('input') } : {}; }
+function hintSync(){
+  const { btn, pat } = hintEls(); if (!btn) return;
+  const c = hintCtx(), on = !!(c && c.active);
+  const n = c ? (!HINT.let[hintLetK(c)] ? 1 : 0) + (!HINT.full[hintFullK(c)] ? 1 : 0) : 0;
+  btn.classList.toggle('off', !on || !n); const b = btn.querySelector('.hb-n'), bt = n ? String(n) : ''; if (b.textContent !== bt) b.textContent = bt;
+  const P0 = HINT.pat, showP = !!(P0 && c && c.turnKey === P0.key && on);
+  if (pat){ if (showP){ const h = P0.pat.map(ch => `<span class="hp-c">${escH(ch)}</span>`).join(''); if (pat._h !== h){ pat._h = h; pat.innerHTML = h; pat.title = hx('tap'); } }
+    if (pat.hidden === showP) pat.hidden = !showP;
+    const { inp } = hintEls(), pr = showP ? (pat.offsetWidth + 58) + 'px' : ''; if (inp && inp.style.paddingRight !== pr) inp.style.setProperty('padding-right', pr, pr ? 'important' : ''); }
+  if (!on) hintMenuClose();
+}
+function hintMenuClose(){ const m = $('hintMenu'); if (m) m.remove(); }
+function hintMenu(btn){
+  if ($('hintMenu')){ hintMenuClose(); return; }
+  const c = hintCtx(); if (!c || !c.active){ toast(hx('wait')); return; }
+  const lu = !!HINT.let[hintLetK(c)], fu = !!HINT.full[hintFullK(c)];
+  const it = (id, T, S, u) => `<button class="hm-it" id="${id}"${u ? ' disabled' : ''}><b>${escH(T)}</b><small>${escH(u ? hx('used') + ' · ' + S : S)}</small></button>`;
+  document.body.insertAdjacentHTML('beforeend', `<div class="hint-menu" id="hintMenu" role="menu"><div class="hm-h">💡 ${escH(hx('title'))}</div>${it('hmLet', hx('letT'), hx('letS'), lu)}${it('hmFull', hx('fullT'), hx('fullS'), fu)}</div>`);
+  const m = $('hintMenu'), r = btn.getBoundingClientRect();
+  m.style.right = Math.max(8, innerWidth - r.right) + 'px'; m.style.bottom = (innerHeight - r.top + 8) + 'px';
+  $('hmLet').onclick = () => hintLetter(); $('hmFull').onclick = () => hintFull();
+}
+function hintLetter(){
+  hintMenuClose(); const c = hintCtx(); if (!c || !c.active || HINT.let[hintLetK(c)]) return;
+  const w = hintPick(c.need); if (!w){ toast(hx('none')); return; }
+  HINT.let[hintLetK(c)] = 1; HINT.pat = { key:c.turnKey, word:w, pat:hintMakePat(w) }; sfx('pop'); hintSync();
+}
+function hintFull(){
+  hintMenuClose(); const c = hintCtx(); if (!c || !c.active || HINT.full[hintFullK(c)]) return;
+  const w = (HINT.pat && HINT.pat.key === c.turnKey && HINT.pat.word) || hintPick(c.need); if (!w){ toast(hx('none')); return; }   // aynı turda harf ipucu alındıysa o isim verilir
+  HINT.full[hintFullK(c)] = 1; HINT.pat = null; const { inp } = hintEls(); if (inp) inp.value = '';
+  addName([w], true); hintSync();
+}
+function hintFillPrefix(){
+  const P0 = HINT.pat, c = hintCtx(); if (!P0 || !c || c.turnKey !== P0.key || !c.active) return;
+  const { inp } = hintEls(); if (!inp || inp.disabled) return;
+  const chars = [...P0.word]; let k = 0; while (k < P0.pat.length && P0.pat[k] !== '_') k++;
+  const pre = chars.slice(0, k).join(''), v = cap(pre, lang);
+  try { kbPut(inp, v, [...v].length); } catch(_){ inp.value = v; }
+  try { kbFocus(inp); } catch(_){} KB.sw = null;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-hint]'); if (b){ e.preventDefault(); hintMenu(b); return; }
+  const p = e.target.closest('.hint-pat'); if (p){ e.preventDefault(); hintFillPrefix(); return; }
+  if ($('hintMenu') && !e.target.closest('#hintMenu')) hintMenuClose();
+}, true);
+/* Lamba basılınca yazı satırının imleci kaybolmasın (klavyedeki gibi) */
+document.addEventListener('pointerdown', e => { if (e.target.closest('[data-hint], .hint-pat, #hintMenu')) e.preventDefault(); }, true);
+setInterval(hintSync, 400);
 </script>
 
 </body>
