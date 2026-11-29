@@ -3005,7 +3005,25 @@ async function keepAwake(on){
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && current && !roundOver) keepAwake(true); });
 /* Geri sayım sesi */
 let actx = null;
-function ensureAudio(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch(_){} }
+/* v199: Ses motoru bekçisi — telefon sesi askıya alır ya da ses saati donarsa (uzun oyunda Android'de olabiliyor) motor yeniden kurulur */
+const AUD = { ct:-1, stuck:0 };
+function audioNew(){ try { if (actx && actx.state !== 'closed') actx.close(); } catch(_){} actx = null; sfxBus = null; try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(_){} AUD.ct = -1; AUD.stuck = 0; }
+function ensureAudio(){
+  try {
+    if (!actx || actx.state === 'closed') audioNew();
+    if (actx && actx.state !== 'running') actx.resume().catch(() => {});
+  } catch(_){}
+}
+function audioWatch(){
+  if (!actx || !settings.sound || document.hidden) return;
+  if (actx.state === 'running'){
+    const ct = actx.currentTime;
+    if (AUD.ct >= 0 && ct === AUD.ct){ if (++AUD.stuck >= 2) audioNew(); } else AUD.stuck = 0;   // saat ilerlemiyorsa ses çıkmaz: yeniden kur
+    AUD.ct = ct;
+  } else { AUD.ct = -1; try { actx.resume().catch(() => {}); } catch(_){} }
+}
+setInterval(audioWatch, 1500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && settings.sound){ AUD.ct = -1; ensureAudio(); } });
 function beep(f, d){
   if (!settings.sound || !actx) return;
   try { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = 'sine';
@@ -3053,7 +3071,7 @@ function spinTicks(el, n, ms){
     const sg = Math.floor(acc / seg); if (sg !== lastSeg && now - lastT > 38){ lastSeg = sg; lastT = now; sfx('tick'); } requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-document.addEventListener('pointerdown', () => { if (settings.sound) ensureAudio(); }, { passive:true });
+['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (settings.sound) ensureAudio(); }, { passive:true, capture:true }));   // v199: her dokunuşta ses motorunu uyandır (klavye dahil)
 
 /* ---------- Wheel ---------- */
 function drawWheel(){
@@ -3235,7 +3253,15 @@ function expectedLetter(){
   return last ? lastLetter(last.key) : (current || '');
 }
 function nextLetter(){ return expectedLetter(); }
+const NH_C = new Map();   // v199: aynı isim için biçimlendirme bir kez hesaplanır (online oyunda her saniye 40+ isim yeniden hesaplanıyordu)
 function nameHtml(n){
+  let g = ''; try { g = lang + ':' + ((LANGS[lang] || {}).skip || '') + ':' + (ONL && OL.room ? (OL.room.gid || '') + '.' + (OL.room.names || []).length : 'off.' + names.length); } catch(_){}
+  if (NH_C.gen !== g){ NH_C.clear(); NH_C.gen = g; }   // yeni isim söylenince yeniden hesaplanır (son harf kuralı söylenenlere bağlı olabilir)
+  const ck = n.text + '|' + n.key + '|' + (n.wrong ? 1 : 0) + (n.rep ? 1 : 0) + (n.unk ? 1 : 0);
+  let v = NH_C.get(ck); if (v !== undefined) return v;
+  v = nameHtml0(n); NH_C.set(ck, v); return v;
+}
+function nameHtml0(n){
   const ch = [...n.text].map(c => c.replace(/</g,'&lt;'));
   if (n.wrong || n.rep || n.unk || ch.length < 2) return ch.join('');
   const i = effIdx(n.key);
@@ -3671,7 +3697,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '198';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '199';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -5881,12 +5907,14 @@ function renderGame(){
     if (shown.length > 7){ more = shown.length - 6; shown = shown.slice(0, 6); } }
   if (isTeam(r)){ const curU = r.phase === 'turn' ? r.turn : r.phase === 'spin' ? r.spinner : null, ct = curU ? teamOf(r, curU) : 'a', tt = ct === 'b' ? ['b', 'a'] : ['a', 'b'];
     shown = []; tt.forEach(t => { const ms = order.filter(u => teamOf(r, u) === t), ci = ms.indexOf(curU); shown.push('#' + t); (ci > 0 ? ms.slice(ci).concat(ms.slice(0, ci)) : ms).forEach(u => shown.push(u)); }); }
-  pcolFix($('ogPs'), () => { $('ogPs').innerHTML = shown.map((u, k) => { if (u[0] === '#'){ const t = u.slice(1); return `<span class="og-th t-${t}"><b>${escH(teamLbl(r, t))}</b><i>${teamTot(r, t)}</i></span>`; } const p = r.players[u], out = r.phase === 'turn' && !alive.has(u), cur = (r.phase === 'turn' && r.turn === u) || (r.phase === 'spin' && r.spinner === u);
-    return `<span class="og-p${cur ? ' cur' : ''}${out ? ' out' : ''}"${many ? ` style="z-index:${20 - k}"` : ''}>${avOf(p.name, p.photo)}<b ${u !== me.uid ? `data-prof="${escH(u)}"` : `data-badge="${escH(u)}"`}>${u === r.host ? '👑 ' : ''}${u === me.uid ? escH(youL) : escH(p.name)}</b><i>${(r.scores || {})[u] || 0}</i>${r.host === me.uid && u !== me.uid && !many ? `<button class="og-kick" data-gk="${escH(u)}" aria-label="${ot('kick')}">✕</button>` : ''}</span>`; }).join('') + (more ? `<span class="og-p og-more" style="z-index:1"><b>+${more}</b></span>` : ''); });
+  { const psH = shown.map((u, k) => { if (u[0] === '#'){ const t = u.slice(1); return `<span class="og-th t-${t}"><b>${escH(teamLbl(r, t))}</b><i>${teamTot(r, t)}</i></span>`; } const p = r.players[u], out = r.phase === 'turn' && !alive.has(u), cur = (r.phase === 'turn' && r.turn === u) || (r.phase === 'spin' && r.spinner === u);
+    return `<span class="og-p${cur ? ' cur' : ''}${out ? ' out' : ''}"${many ? ` style="z-index:${20 - k}"` : ''}>${avOf(p.name, p.photo)}<b ${u !== me.uid ? `data-prof="${escH(u)}"` : `data-badge="${escH(u)}"`}>${u === r.host ? '👑 ' : ''}${u === me.uid ? escH(youL) : escH(p.name)}</b><i>${(r.scores || {})[u] || 0}</i>${r.host === me.uid && u !== me.uid && !many ? `<button class="og-kick" data-gk="${escH(u)}" aria-label="${ot('kick')}">✕</button>` : ''}</span>`; }).join('') + (more ? `<span class="og-p og-more" style="z-index:1"><b>+${more}</b></span>` : '');   // v199: oyuncu listesi sadece değişince yeniden çizilir (fotoğraf her saniye yeniden yüklenip yanıp sönmesin)
+    const pse = $('ogPs'); if (pse._h !== psH){ pse._h = psH; pcolFix(pse, () => { pse.innerHTML = psH; }); } }
   const names = r.names || [];
-  $('ogList').innerHTML = names.map(n => n.s === 'out'
+  const ogLH = names.map(n => n.s === 'out'
     ? `<li class="og-out">${escH(ot(n.why === 'left' ? 'outLeft' : n.why === 'quit' ? 'outQuit' : n.why === 'kick' ? 'outKick' : n.why === 'conn' ? 'outConn' : 'outTime', n.nm || pname2(r, n.by)))}</li>`
     : `<li class="${n.s === 'wrong' ? 'wrong' : n.s === 'rep' ? 'rep' : n.s === 'unk' ? 'unk' : ''}"><span class="t"><span class="by">@${escH(pname2(r, n.by))}</span>${n.s === 'ok' && n.k ? nameHtml({ text:n.t, key:n.k }) : escH(n.t)}</span>${n.s === 'ok' ? `<span class="np${(n.p || 1) > 1 ? ' hi' : ''}">+${n.p || 1}</span>` : ''}${n.s === 'wrong' ? `<span class="wt">${t('wrong', n.need)}</span>` : n.s === 'rep' ? `<span class="tag">${t('rep')}</span>` : n.s === 'unk' ? `<span class="ut">${t('unk')}</span>` : ''}</li>`).join('');
+  const ogLE = $('ogList'), ogLNew = ogLE._h !== ogLH; if (ogLNew){ ogLE._h = ogLH; ogLE.innerHTML = ogLH; }
   $('ogEmpty').textContent = names.length ? '' : (r.phase === 'turn' ? ot('ogFirst', r.letter || '') : '');
   { const rc = names.filter(n => n.s !== 'out').slice(-3).reverse().map((n, k) => `<li class="${k === 0 ? 'new ' : ''}${n.s === 'wrong' ? 'wrong' : n.s === 'rep' ? 'rep' : n.s === 'unk' ? 'unk' : ''}"><span class="t"><span class="by">@${escH(pname2(r, n.by))}</span>${n.s === 'ok' && n.k ? nameHtml({ text:n.t, key:n.k }) : escH(n.t)}</span>${n.s === 'ok' ? `<span class="np">+${n.p || 1}</span>` : n.s === 'wrong' ? `<span class="s">${t('wrong', n.need)}</span>` : n.s === 'rep' ? `<span class="s">${t('rep')}</span>` : n.s === 'unk' ? `<span class="s">${t('unk')}</span>` : ''}</li>`).join('');
     if ($('ogRecent').innerHTML !== rc) $('ogRecent').innerHTML = rc; }
@@ -5898,7 +5926,7 @@ function renderGame(){
       ? { id:i, k:'out', name:escH(ot(n.why === 'left' ? 'outLeft' : n.why === 'quit' ? 'outQuit' : n.why === 'kick' ? 'outKick' : n.why === 'conn' ? 'outConn' : 'outTime', n.nm || pname2(r, n.by))) }
       : { id:i, f:n.s === 'ok' ? headKey(n.k) : '', k:n.s, name:n.s === 'ok' && n.k ? nameHtml({ text:n.t, key:n.k }) : escH(n.t), by:'@' + escH(pname2(r, n.by)), pts:n.s === 'ok' ? (n.p || 1) : 0,
           tag:n.s === 'wrong' ? escH(t('wrong', n.need)) : n.s === 'rep' ? escH(t('rep')) : n.s === 'unk' ? escH(t('unk')) : '' }).reverse(), names.filter(n => n.s === 'ok').length);
-  const ol = $('ogList'); ol.parentElement.scrollTop = ol.parentElement.scrollHeight;
+  if (ogLNew){ const ol = $('ogList'); ol.parentElement.scrollTop = ol.parentElement.scrollHeight; }
   // Eylem ve durum
   let st = '', acts = '';
   if (r.phase === 'spin'){
