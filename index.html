@@ -2122,6 +2122,27 @@ form.og-type .hint-btn,#ogActs .og-row form.og-type .hint-btn,body.playing .off-
   aspect-ratio:1/1;flex:none!important;align-self:auto!important;padding:0!important;margin:0!important;border-radius:50%!important;top:50%!important;bottom:auto!important;right:7px!important;transform:translateY(-50%)!important;box-sizing:border-box!important}
 form.og-type .hint-btn:active{transform:translateY(-50%) scale(.92)!important}
 form.og-type .hint-btn .hb-n{min-width:15px;height:15px;font-size:10px;line-height:15px;padding:0 3px}
+
+/* v207: sesli mesaj */
+.composer .vm-mic{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.composer .vm-mic svg{width:22px;height:22px}
+.composer .vm-mic:active{transform:scale(.92)}
+.composer.vmc:not(.has-txt) .abtn.ok{display:none}
+.composer.vmc.has-txt .vm-mic{display:none}
+.vm-rec{display:flex;align-items:center;gap:10px;padding:6px 4px}
+.vm-rec[hidden]{display:none}
+.vm-rec .dot{width:12px;height:12px;border-radius:50%;background:#e5484d;animation:vmBl 1s infinite}
+@keyframes vmBl{50%{opacity:.25}}
+.vm-rec .tm{font-weight:800;font-variant-numeric:tabular-nums;min-width:44px}
+.vm-rec .hint{flex:1;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-rec .abtn{padding:10px 14px;font-size:14px}
+.vm{display:flex;align-items:center;gap:9px;min-width:190px;padding:2px 0}
+.vm .vm-p{flex:none;width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--accent);color:#fff;padding:0}
+.bub.me .vm .vm-p{background:#fff;color:var(--accent)}
+.vm .vm-p svg{width:16px;height:16px}
+.vm .vm-bar{flex:1;height:4px;border-radius:4px;background:color-mix(in srgb, currentColor 22%, transparent);overflow:hidden}
+.vm .vm-bar i{display:block;height:100%;width:0;background:currentColor;border-radius:4px}
+.vm .vm-t{font-size:12.5px;font-variant-numeric:tabular-nums;opacity:.85;min-width:34px;text-align:right}
 </style>
 </head>
 <body>
@@ -3727,7 +3748,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '206';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '207';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -6467,16 +6488,16 @@ function openChat(uid){
 }
 function renderThread(){
   const L = $('chatList'); if (!L) return;
-  L.innerHTML = MSG.th.length ? MSG.th.map(m => `<div class="bub${m.from === me.uid ? ' me' : ''}"><span>${msgTxt(m.text)}</span><small>${fmtT(m.at)}</small></div>`).join('') : `<p class="s-note" style="text-align:center">${ot('msgEmpty')}</p>`;
+  L.innerHTML = MSG.th.length ? MSG.th.map(m => `<div class="bub${m.from === me.uid ? ' me' : ''}${m.audio ? ' vmb' : ''}">${m.audio ? vmHtml(m) : `<span>${msgTxt(m.text)}</span>`}<small>${fmtT(m.at)}</small></div>`).join('') : `<p class="s-note" style="text-align:center">${ot('msgEmpty')}</p>`;
   const sc = L.closest('.s-body'); if (sc) sc.scrollTop = sc.scrollHeight;
 }
-async function sendDm(text){
+async function sendDm(text, audio){
   const f = MSG.peer; if (!f) return;
   const { F, db } = FB, mine = myCard(), at = Date.now(), pid = pairId(me.uid, f.id);
   try {
     const b = F.writeBatch(db);
     const mref = F.doc(F.collection(db, 'dms', pid, 'msgs'));
-    b.set(mref, { from:me.uid, text, at });
+    b.set(mref, { from:me.uid, text, at, ...(audio ? { audio } : {}) });   // v207: sesli mesaj (ses, mesajın içinde saklanır)
     b.set(F.doc(db, 'dms', pid), { members:[me.uid, f.id].sort(), names:{ [me.uid]:mine.name, [f.id]:f.name }, photos:{ [me.uid]:mine.photo || '', [f.id]:f.photo || '' },
       last:{ t:text.slice(0, 80), from:me.uid, at }, read:{ [me.uid]:at } }, { merge:true });
     await b.commit(); notify('dm', 'dms/' + pid + '/msgs/' + mref.id, true).then(r => plog('📤 mesaj bildirimi: ' + (r && typeof r.sent === 'number' ? (r.sent ? 'karşı tarafın ' + r.sent + ' cihazına gönderildi' : 'karşı tarafın kayıtlı cihazı yok (0) — bildirimi açması gerek') : 'sunucu cevabı: ' + JSON.stringify(r).slice(0, 120))));
@@ -7236,5 +7257,89 @@ document.addEventListener('pointerdown', e => { if (e.target.closest('[data-hint
 setInterval(hintSync, 400);
 </script>
 
+<script>
+/* ===================== v207: Sesli mesaj (sadece özel mesajlar) =====================
+   Dokun → kayıt başlar (en fazla 60 sn) → Gönder / İptal. Ses, mesajın içinde sıkıştırılmış olarak saklanır (ek ücret yok).
+   Mikrofon her durumda hemen bırakılır: gönderince, iptal edince, sohbetten çıkınca ya da uygulama arka plana geçince. */
+const VMX = { tr:{ rec:'Kaydediliyor…', cancel:'İptal', send:'Gönder', lbl:'🎤 Sesli mesaj', short:'Kayıt çok kısa', big:'Ses kaydı çok büyük', deny:'Mikrofon izni verilmedi. Telefon ayarlarından Chrome / Harf Çarkı için mikrofonu aç.', nomic:'Mikrofon bulunamadı', busy:'Mikrofon başka bir uygulama tarafından kullanılıyor', fail:'Mikrofon açılamadı', nosup:'Bu telefonda ses kaydı desteklenmiyor', max:'1 dakika doldu, gönderiliyor' },
+              az:{ rec:'Yazılır…', cancel:'Ləğv et', send:'Göndər', lbl:'🎤 Səsli mesaj', short:'Yazı çox qısadır', big:'Səs yazısı çox böyükdür', deny:'Mikrofona icazə verilmədi. Telefon ayarlarından Chrome / Harf Çarkı üçün mikrofonu aç.', nomic:'Mikrofon tapılmadı', busy:'Mikrofon başqa tətbiq tərəfindən istifadə olunur', fail:'Mikrofon açılmadı', nosup:'Bu telefonda səs yazısı dəstəklənmir', max:'1 dəqiqə doldu, göndərilir' } };
+const vmx = k => (VMX[settings.ui === 'az' ? 'az' : 'tr'] || VMX.tr)[k];
+const VM_MAX = 60000;
+const VM = { rec:null, stream:null, chunks:[], t0:0, timer:null, play:null, playKey:'' };
+const vmOK = () => !inClaude && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+const vmFmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const VM_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const VM_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>', VM_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>';
+function vmMime(){ for (const m of ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm']) try { if (MediaRecorder.isTypeSupported(m)) return m; } catch(_){} return ''; }
+function vmHtml(m){ const k = escH(m.from + '_' + m.at); return `<div class="vm" data-k="${k}"><button class="vm-p" type="button" aria-label="Oynat">${VM.playKey === k && VM.play && !VM.play.paused ? VM_PAUSE : VM_PLAY}</button><div class="vm-bar"><i></i></div><span class="vm-t">${vmFmt(m.audio.ms || 0)}</span></div>`; }
+/* --- yazı satırına 🎤 --- */
+function vmAttach(){
+  const foot = $('chatFoot'), form = foot && foot.querySelector('form.composer[data-c="dmIn"]'); if (!form || form.classList.contains('vmc') || !vmOK()) return;
+  form.classList.add('vmc'); const btn = form.querySelector('.abtn.ok');
+  btn.insertAdjacentHTML('beforebegin', `<button type="button" class="vm-mic" aria-label="${escH(vmx('lbl'))}">${VM_MIC}</button>`);
+  form.insertAdjacentHTML('beforebegin', `<div class="vm-rec" hidden><span class="dot"></span><span class="tm">0:00</span><span class="hint">${escH(vmx('rec'))}</span><button type="button" class="abtn vm-x">${escH(vmx('cancel'))}</button><button type="button" class="abtn ok vm-s">${escH(vmx('send'))}</button></div>`);
+  const inp = $('dmIn'), sync = () => form.classList.toggle('has-txt', !!(inp.value || '').trim());
+  inp.addEventListener('input', sync); form.addEventListener('submit', () => setTimeout(sync, 0)); sync();
+  form.querySelector('.vm-mic').onclick = vmStart;
+  foot.querySelector('.vm-x').onclick = () => vmStop(false); foot.querySelector('.vm-s').onclick = () => vmStop(true);
+}
+function vmBar(on){
+  const foot = $('chatFoot'); if (!foot) return; const bar = foot.querySelector('.vm-rec'), form = foot.querySelector('form.composer[data-c="dmIn"]'), emo = foot.querySelector('.emo');
+  if (bar) bar.hidden = !on; if (form) form.style.display = on ? 'none' : ''; if (emo) emo.style.visibility = on ? 'hidden' : '';
+}
+function vmRelease(){ try { if (VM.stream) VM.stream.getTracks().forEach(t => t.stop()); } catch(_){} VM.stream = null; }
+async function vmStart(){
+  if (VM.rec) return;
+  if (isBanned()){ toast(t('bannedMsg', banText(banEnd(profile)))); return; }
+  { const mm = globalMuteText(); if (mm){ toast(mm); return; } }
+  if (VM.play){ try { VM.play.pause(); } catch(_){} }
+  try { VM.stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1 } }); }
+  catch(e){ vmRelease(); const n = e && e.name; toast(n === 'NotAllowedError' || n === 'SecurityError' ? vmx('deny') : n === 'NotFoundError' ? vmx('nomic') : n === 'NotReadableError' ? vmx('busy') : vmx('fail')); return; }
+  const mime = vmMime(); let r = null;
+  try { r = new MediaRecorder(VM.stream, mime ? { mimeType:mime, audioBitsPerSecond:24000 } : { audioBitsPerSecond:24000 }); }
+  catch(_){ try { r = new MediaRecorder(VM.stream); } catch(__){ vmRelease(); toast(vmx('nosup')); return; } }
+  VM.chunks = []; r.ondataavailable = e => { if (e.data && e.data.size) VM.chunks.push(e.data); };
+  r.onerror = () => { VM.rec = null; clearInterval(VM.timer); vmRelease(); vmBar(false); toast(vmx('fail')); };
+  try { r.start(1000); } catch(_){ vmRelease(); toast(vmx('fail')); return; }
+  VM.rec = r; VM.t0 = Date.now(); vmBar(true); if (navigator.vibrate) try { navigator.vibrate(30); } catch(_){}
+  const tm = $('chatFoot').querySelector('.vm-rec .tm');
+  clearInterval(VM.timer); VM.timer = setInterval(() => { const ms = Date.now() - VM.t0; if (tm) tm.textContent = vmFmt(ms); if (ms >= VM_MAX){ toast(vmx('max')); vmStop(true); } }, 200);
+}
+function vmStop(send){
+  const r = VM.rec; if (!r) return; VM.rec = null; clearInterval(VM.timer); const ms = Math.min(VM_MAX, Date.now() - VM.t0);
+  let done = false;
+  const fin = async () => {
+    if (done) return; done = true; vmRelease(); vmBar(false); if (!send) return;
+    if (ms < 800){ toast(vmx('short')); return; }
+    const blob = new Blob(VM.chunks, { type:(r.mimeType || 'audio/webm') }); VM.chunks = [];
+    if (blob.size > 650000){ toast(vmx('big')); return; }
+    const d = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result || '').split(',')[1] || ''); fr.onerror = () => res(''); fr.readAsDataURL(blob); });
+    if (!d){ toast(vmx('fail')); return; }
+    sendDm(vmx('lbl') + ' (' + vmFmt(ms) + ')', { d, m:(blob.type || 'audio/webm').split(';')[0], ms });
+  };
+  r.onstop = fin; try { r.stop(); } catch(_){ fin(); } setTimeout(fin, 2500);   // bazı telefonlarda "durdu" haberi gecikirse yine de bitir
+}
+/* sohbetten çıkınca / uygulama arka plana geçince kaydı iptal et, mikrofonu bırak */
+document.addEventListener('visibilitychange', () => { if (document.hidden){ if (VM.rec) vmStop(false); if (VM.play) try { VM.play.pause(); } catch(_){} } });
+window.addEventListener('pagehide', () => { if (VM.rec) vmStop(false); vmRelease(); });
+{ const _cp = closePage; closePage = function(id){ if (id === 'chatPage'){ if (VM.rec) vmStop(false); if (VM.play) try { VM.play.pause(); } catch(_){} } return _cp.apply(this, arguments); }; }
+{ const _oc = openChat; openChat = function(){ const r = _oc.apply(this, arguments); try { vmAttach(); } catch(_){} return r; }; }
+/* --- dinleme --- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('#chatList .vm-p'); if (!b) return;
+  const box = b.closest('.vm'), k = box.dataset.k, m = MSG.th.find(x => escH(x.from + '_' + x.at) === k); if (!m || !m.audio) return;
+  if (VM.playKey === k && VM.play){ if (VM.play.paused) VM.play.play().catch(() => {}); else VM.play.pause(); return; }
+  if (VM.play){ try { VM.play.pause(); } catch(_){} }
+  const a = new Audio('data:' + (m.audio.m || 'audio/webm') + ';base64,' + m.audio.d); VM.play = a; VM.playKey = k;
+  const ui = () => { const el = $('chatList') && $('chatList').querySelector(`.vm[data-k="${CSS.escape(k)}"]`); if (!el) return;
+    const tot = (isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : (m.audio.ms || 1));
+    el.querySelector('.vm-p').innerHTML = a.paused ? VM_PLAY : VM_PAUSE;
+    el.querySelector('.vm-bar i').style.width = Math.min(100, a.currentTime * 1000 / tot * 100) + '%';
+    el.querySelector('.vm-t').textContent = vmFmt(a.paused && !a.currentTime ? m.audio.ms : a.currentTime * 1000); };
+  a.ontimeupdate = ui; a.onplay = ui; a.onpause = ui; a.onended = () => { a.currentTime = 0; ui(); };
+  a.onerror = () => toast(settings.ui === 'az' ? 'Bu səs bu telefonda açılmadı' : 'Bu ses bu telefonda açılamadı');
+  a.play().catch(() => {});
+});
+</script>
 </body>
 </html>
