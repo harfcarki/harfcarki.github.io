@@ -3819,7 +3819,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '215';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '216';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -4367,7 +4367,7 @@ function startLobby(){
   const { F, db } = FB, col = c => F.collection(db, c);
   const err = e => console.warn('online', e);
   OL.subs.push(F.onSnapshot(F.collection(db, 'users', me.uid, 'friends'), s => {
-    OL.friends = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (a.name||'').localeCompare(b.name||'', 'tr'));
+    OL.friends = s.docs.map(d => { const f = { id:d.id, ...d.data() }; const un = OL.pres[d.id] && OL.pres[d.id].name; if (un) f.name = un; return f; }).sort((a,b) => (a.name||'').localeCompare(b.name||'', 'tr'));   // v216: güncel isim
     watchFriendRooms(); renderLobby(); renderFriends(); if (OL.room) renderRoom(); pingOnline(); watchBlocks(); watchMe(); watchNt(); setTimeout(() => { refreshPres(true); countOnline(); }, 600);
   }, err));
   OL.subs.push(F.onSnapshot(F.query(col('friendReqs'), F.where('to', '==', me.uid)), s => { OL.inReqs = s.docs.map(d => ({ id:d.id, ...d.data() })).filter(x => !isBlk(x.from)); renderLobby(); renderFriends(); }, err));
@@ -5584,9 +5584,11 @@ async function refreshPres(force){
   if (!force && Date.now() - (OL.presT || 0) < 55e3) return; if (force && Date.now() - (OL.presT || 0) < 15e3) return; OL.presT = Date.now();
   await Promise.all(OL.friends.slice(0, 60).map(async f => {
     try { const u = await FB.F.getDoc(FB.F.doc(FB.db, 'users', f.id)); const d = u.exists() ? u.data() : {};
-      OL.pres[f.id] = { photo:d.photo, seen:d.lastSeen || 0, room:d.inRoom && (d.inRoomAt || 0) > Date.now() - 3 * 60e3 ? d.inRoom : '' };
+      OL.pres[f.id] = { photo:d.photo, name:d.username || '', seen:d.lastSeen || 0, room:d.inRoom && (d.inRoomAt || 0) > Date.now() - 3 * 60e3 ? d.inRoom : '' };
+      if (d.username && f.name !== d.username){ f.name = d.username; OL.nameChg = true; }   // v216: arkadaş ismini değiştirdiyse her yerde yenisi görünür
       const rc = OL.pres[f.id].room; if (rc && rc !== OL.code){ try { const rd = await FB.F.getDoc(FB.F.doc(FB.db, 'rooms', rc)); OL.pres[f.id].team = rd.exists() && isTeam(rd.data()) && !!(rd.data().players || {})[f.id]; } catch(_){} } } catch(_){}
   }));
+  if (OL.nameChg){ OL.nameChg = false; try { renderLobby(); } catch(_){} try { if (MSG.peer){ const f = OL.friends.find(x => x.id === MSG.peer.id); if (f && f.name !== MSG.peer.name){ MSG.peer.name = f.name; if (isOpen('chatPage')) $('chatName').textContent = '@' + f.name; } } } catch(_){} }
   if (isOpen('friendsPage')) renderFriends();
   if (isOpen('msgPage')) renderMsg();
   if (OL.room && OL.room.status === 'wait' && isOpen('roomPage')) renderRoom();
@@ -6521,7 +6523,7 @@ function renderMsg(){
   }
   if (MSG.tab === 'dm'){
     const peers = new Set(MSG.dm.map(c => c.members.find(u => u !== me.uid)));
-    body.innerHTML = `<section class="s-sec"><h3>${ot('msgChats')}</h3>${MSG.dm.length ? MSG.dm.map(c => { const o = c.members.find(u => u !== me.uid), nm = (c.names || {})[o] || (OL.friends.find(f => f.id === o) || {}).name || '?';
+    body.innerHTML = `<section class="s-sec"><h3>${ot('msgChats')}</h3>${MSG.dm.length ? MSG.dm.map(c => { const o = c.members.find(u => u !== me.uid), nm = (OL.pres[o] && OL.pres[o].name) || (OL.friends.find(f => f.id === o) || {}).name || (c.names || {})[o] || '?';
         const ph = (c.photos || {})[o] || (OL.friends.find(f => f.id === o) || {}).photo, un = c.last.from !== me.uid && (c.last.at || 0) > ((c.read || {})[me.uid] || 0);
         return `<button class="arow cv${un ? ' un' : ''}" data-peer="${escH(o)}">${avP(o, nm, ph)}<span class="grow" data-badge="${escH(o)}"><b>@${escH(nm)}</b><small>${c.last.from === me.uid ? ot('you') + ': ' : ''}${escH(c.last.t)}</small></span><span class="tm">${fmtT(c.last.at)}${un ? '<i></i>' : ''}</span></button>`; }).join('') : `<p class="s-note">${ot('msgNoChats')}</p>`}</section>
       <section class="s-sec"><h3>${ot('msgNew')}</h3>${OL.friends.length ? `<div class="fchips">${OL.friends.map(f => `<button class="fchip" data-peer="${escH(f.id)}">${avP(f.id, f.name, f.photo)}<span>@${escH(f.name)}</span></button>`).join('')}</div>` : `<p class="s-note">${ot('frEmpty')}</p>`}</section>`;
@@ -6969,6 +6971,7 @@ $('unameForm').onsubmit = async e => {
       tx.set(pref, data, { merge: true });
     });
     await loadProfile(); renderAcct();
+    try { (MSG.dm || []).forEach(c => { if ((c.names || {})[me.uid] !== shown) F.setDoc(F.doc(db, 'dms', c.id), { members:c.members, names:{ [me.uid]:shown } }, { merge:true }).catch(() => {}); }); } catch(_){}   // v216
     toast(t('welcome', '@' + shown)); closePage('unamePage');
     if (pendingRoute === 'online'){ pendingRoute = null; if (isBanned()) toast(t('bannedMsg', banText(banEnd(profile)))); else openOnline(); }
   } catch(err){
@@ -7462,7 +7465,9 @@ function chatWatch(uid){
   CHS.peer = uid; CHS.u = (OL.pres[uid] ? { lastSeen:OL.pres[uid].seen } : null); CHS.act = { k:'', at:0, raw:'' }; chatActRead(); chatHead();
   if (!uid || !FB) return;
   try { CHS.unsub = FB.F.onSnapshot(FB.F.doc(FB.db, 'users', uid), d => { const u = d.exists() ? d.data() : {}; CHS.u = u;
-    OL.pres[uid] = { ...(OL.pres[uid] || {}), photo:u.photo, seen:u.lastSeen || 0, room:u.inRoom && (u.inRoomAt || 0) > Date.now() - 3 * 60e3 ? u.inRoom : '' }; chatHead(); }, () => {}); } catch(_){}
+    OL.pres[uid] = { ...(OL.pres[uid] || {}), photo:u.photo, name:u.username || (OL.pres[uid] || {}).name || '', seen:u.lastSeen || 0, room:u.inRoom && (u.inRoomAt || 0) > Date.now() - 3 * 60e3 ? u.inRoom : '' };
+    if (u.username && MSG.peer && MSG.peer.id === uid && MSG.peer.name !== u.username){ MSG.peer.name = u.username; const f = OL.friends.find(x => x.id === uid); if (f) f.name = u.username; if (isOpen('chatPage')) $('chatName').textContent = '@' + u.username; }
+    chatHead(); }, () => {}); } catch(_){}
 }
 function chatUnwatch(){ if (CHS.unsub){ try { CHS.unsub(); } catch(_){} } CHS.unsub = null; CHS.peer = null; actSet(''); }
 /* benim durumum: yazıyor (t) / ses kaydediyor (r) / boş — en fazla 4 sn'de bir yazılır */
