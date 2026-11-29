@@ -2152,6 +2152,52 @@ form.og-type .hint-btn .hb-n{min-width:15px;height:15px;font-size:10px;line-heig
 #chatPage #chatSt.on{color:var(--accent);font-weight:700}
 #chatPage #chatSt.act{color:var(--accent);font-weight:700;font-style:italic}
 #chatPage #chatSt.on::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fbf71;margin-right:5px;vertical-align:1px}
+
+/* v210: mesaj tikleri */
+.bub small .tk{display:inline-block;margin-left:4px;vertical-align:-2px;line-height:0}
+.bub small .tk svg{width:18px;height:13px}
+.bub.me small .tk{color:rgba(255,255,255,.78)}
+.bub.me small .tk.p{opacity:.55}
+.bub.me small .tk.r{color:#4cc9ff;filter:drop-shadow(0 0 1px rgba(0,40,70,.35))}
+
+/* v211: mesaj seçme, üst işlem paneli, tepki çubuğu, yanıt, silindi */
+#chatPage .s-head{position:relative}
+.ch-act{position:absolute;inset:0;display:flex;align-items:center;gap:6px;padding:0 12px;background:var(--card);z-index:5;animation:chIn .15s ease}
+.ch-act[hidden]{display:none}
+.ch-act .n{flex:1;font-weight:800;font-size:16px;padding-left:4px}
+.ch-act button{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.ch-act button:active{background:var(--line)}
+.ch-act button[hidden]{display:none}
+.ch-act button svg{width:23px;height:23px}
+.ch-act button.dng{color:#d93a3a}
+.ch-act button.dng.arm{background:#d93a3a;color:#fff}
+@keyframes chIn{from{opacity:0}to{opacity:1}}
+.bubbles .bub{position:relative;transition:background .15s}
+.bubbles .bub.sel{outline:3px solid var(--gold);outline-offset:2px;filter:brightness(.97)}
+.bubbles .bub.flash{animation:bFl 1s ease}
+@keyframes bFl{0%,60%{box-shadow:0 0 0 4px var(--gold)}100%{box-shadow:none}}
+.rxbar{position:fixed;z-index:60;display:flex;gap:2px;padding:5px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.22);animation:rxIn .16s ease}
+.rxbar[hidden]{display:none}
+.rxbar button{width:42px;height:42px;border:0;border-radius:50%;background:transparent;font-size:25px;line-height:1;cursor:pointer;padding:0;transition:transform .12s}
+.rxbar button:active{transform:scale(1.25)}
+.rxbar button.mine{background:color-mix(in srgb, var(--accent) 20%, transparent)}
+@keyframes rxIn{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}
+.bub.hasrx{margin-bottom:14px}
+.bub .rxs{position:absolute;bottom:-14px;right:10px;display:flex;gap:1px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 6px;font-size:14px;line-height:20px;box-shadow:0 2px 6px rgba(0,0,0,.12);color:var(--ink)}
+.bub:not(.me) .rxs{right:auto;left:10px}
+.bub .rxs i{font-style:normal;font-size:11px;font-weight:800;margin-left:1px;color:var(--muted)}
+.bub .rq{display:block;border-left:3px solid var(--accent);background:color-mix(in srgb, currentColor 8%, transparent);border-radius:8px;padding:4px 8px;margin:0 0 5px;cursor:pointer;max-width:100%}
+.bub.me .rq{border-left-color:#fff;background:rgba(255,255,255,.16)}
+.bub .rq b{display:block;font-size:12px;margin:0;color:var(--accent)}
+.bub.me .rq b{color:#fff}
+.bub .rq span{display:block;font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bub.del span.dl{font-style:italic;opacity:.7}
+.rbar{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 6px 6px 10px;border-left:4px solid var(--accent);background:var(--bg);border-radius:10px}
+.rbar[hidden]{display:none}
+.rbar .rb-t{flex:1;min-width:0}
+.rbar .rb-t b{display:block;font-size:12.5px;color:var(--accent)}
+.rbar .rb-t span{display:block;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rbar button{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -3757,7 +3803,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '209';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '211';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -6493,16 +6539,25 @@ function openChat(uid){
   $('chatList').innerHTML = `<p class="s-note" style="text-align:center">…</p>`;
   if (MSG.thUnsub) MSG.thUnsub();
   const { F, db } = FB, pid = pairId(me.uid, uid);
-  MSG.thUnsub = F.onSnapshot(F.query(F.collection(db, 'dms', pid, 'msgs'), F.orderBy('at', 'desc'), F.limit(80)), s => {
-    MSG.th = s.docs.map(d => d.data()).sort((a, b) => a.at - b.at); renderThread();
-    if (isOpen('chatPage')) F.setDoc(F.doc(db, 'dms', pid), { members:[me.uid, uid].sort(), read:{ [me.uid]:Date.now() } }, { merge:true }).catch(() => {});
+  MSG.rdW = 0;
+  MSG.thUnsub = F.onSnapshot(F.query(F.collection(db, 'dms', pid, 'msgs'), F.orderBy('at', 'desc'), F.limit(80)), { includeMetadataChanges:true }, s => {
+    MSG.th = s.docs.map(d => ({ id:d.id, ...d.data(), _p:d.metadata.hasPendingWrites })).sort((a, b) => a.at - b.at); renderThread();
+    // v210: okundu bilgisi sadece yeni mesaj gelince yazılır; değer en az son mesajın zamanı olur (telefon saatleri farklı olsa da mavi tik şaşmaz)
+    const lastAt = MSG.th.length ? MSG.th[MSG.th.length - 1].at : 0;
+    if (isOpen('chatPage') && !document.hidden && (lastAt > (MSG.rdW || 0) || !MSG.rdW)){ MSG.rdW = Math.max(1, lastAt);
+      F.setDoc(F.doc(db, 'dms', pid), { members:[me.uid, uid].sort(), read:{ [me.uid]:Math.max(Date.now(), lastAt) }, dlv:{ [me.uid]:Math.max(Date.now(), lastAt) } }, { merge:true }).catch(() => {}); }
   }, e => { console.warn('thread', e); renderThread(); });
   openPage('chatPage');
 }
 function renderThread(){
   const L = $('chatList'); if (!L) return;
-  L.innerHTML = MSG.th.length ? MSG.th.map(m => `<div class="bub${m.from === me.uid ? ' me' : ''}${m.audio ? ' vmb' : ''}">${m.audio ? vmHtml(m) : `<span>${msgTxt(m.text)}</span>`}<small>${fmtT(m.at)}</small></div>`).join('') : `<p class="s-note" style="text-align:center">${ot('msgEmpty')}</p>`;
-  const sc = L.closest('.s-body'); if (sc) sc.scrollTop = sc.scrollHeight;
+  const sc = L.closest('.s-body'), nearBot = !sc || sc.scrollHeight - sc.scrollTop - sc.clientHeight < 80, lastK = MSG.th.length ? MSG.th[MSG.th.length - 1].id || MSG.th[MSG.th.length - 1].at : '';
+  const keep = sc ? sc.scrollTop : 0;
+  L.innerHTML = MSG.th.length ? MSG.th.map(m => dmBub(m)).join('') : `<p class="s-note" style="text-align:center">${ot('msgEmpty')}</p>`;
+  // v211: yeni mesaj gelince ya da zaten en alttaysan aşağı kaydır; eski bir mesaja tepki verince yerin kaymasın
+  if (sc){ if (nearBot || lastK !== MSG.thLastK) sc.scrollTop = sc.scrollHeight; else sc.scrollTop = keep; }
+  MSG.thLastK = lastK;
+  try { selReapply(); } catch(_){}
 }
 async function sendDm(text, audio){
   const f = MSG.peer; if (!f) return;
@@ -6510,7 +6565,8 @@ async function sendDm(text, audio){
   try {
     const b = F.writeBatch(db);
     const mref = F.doc(F.collection(db, 'dms', pid, 'msgs'));
-    b.set(mref, { from:me.uid, text, at, ...(audio ? { audio } : {}) });   // v207: sesli mesaj (ses, mesajın içinde saklanır)
+    const rq = MSG.reply; if (rq) try { dmReplyClear(); } catch(_){}
+    b.set(mref, { from:me.uid, text, at, ...(audio ? { audio } : {}), ...(rq ? { rep:rq } : {}) });   // v211: yanıtlanan mesajın kısa alıntısı   // v207: sesli mesaj (ses, mesajın içinde saklanır)
     b.set(F.doc(db, 'dms', pid), { members:[me.uid, f.id].sort(), names:{ [me.uid]:mine.name, [f.id]:f.name }, photos:{ [me.uid]:mine.photo || '', [f.id]:f.photo || '' },
       last:{ t:text.slice(0, 80), from:me.uid, at }, read:{ [me.uid]:at } }, { merge:true });
     await b.commit(); notify('dm', 'dms/' + pid + '/msgs/' + mref.id, true).then(r => plog('📤 mesaj bildirimi: ' + (r && typeof r.sent === 'number' ? (r.sent ? 'karşı tarafın ' + r.sent + ' cihazına gönderildi' : 'karşı tarafın kayıtlı cihazı yok (0) — bildirimi açması gerek') : 'sunucu cevabı: ' + JSON.stringify(r).slice(0, 120))));
@@ -7359,7 +7415,7 @@ document.addEventListener('click', e => {
    - Karşı tarafın durumu sohbet açıkken anlık dinlenir (users/{id}).
    - "Yazıyor / ses kaydediyor" sohbet belgesine (dms/{id}.act) kısa aralıklarla yazılır; karşı taraf zaten bu belgeyi dinliyor.
    - Telefon saatleri farklı olabileceği için gösterim süresi, haberin GELDİĞİ ana göre hesaplanır. */
-const CHX = { tr:{ on:'çevrim içi', typing:'yazıyor…', rec:'ses kaydediyor…', seen:'son görülme', today:'bugün', yest:'dün', game:'oyunda' },
+const CHX = { tr:{ on:'çevrimiçi', typing:'yazıyor…', rec:'ses kaydediyor…', seen:'son görülme', today:'bugün', yest:'dün', game:'oyunda' },
               az:{ on:'onlayn', typing:'yazır…', rec:'səs yazır…', seen:'son görülmə', today:'bu gün', yest:'dünən', game:'oyunda' } };
 const chx = k => (CHX[settings.ui === 'az' ? 'az' : 'tr'] || CHX.tr)[k];
 const CHS = { peer:null, unsub:null, u:null, act:{ k:'', at:0, raw:'' }, sent:{ k:'', t:0 } };
@@ -7407,6 +7463,154 @@ setInterval(() => { if (VM && VM.rec) actSet('r'); chatActRead(); chatHead(); },
 document.addEventListener('visibilitychange', () => { if (document.hidden) actSet(''); });
 { const _oc = openChat; openChat = function(uid){ const r = _oc.apply(this, arguments); try { if (MSG.peer && MSG.peer.id === uid) chatWatch(uid); } catch(_){} return r; }; }
 { const _cp = closePage; closePage = function(id){ if (id === 'chatPage') try { chatUnwatch(); $('chatSt').textContent = ''; } catch(_){} return _cp.apply(this, arguments); }; }
+</script>
+<script>
+/* ===================== v210: Mesaj tikleri =====================
+   ✓ gönderildi (sunucuya ulaştı) · ✓✓ karşı telefona ulaştı · mavi ✓✓ okundu
+   "Ulaştı" bilgisi: karşı tarafın uygulaması açıksa sohbet listesinden, kapalıysa bildirim geldiğinde (sw.js) yazılır. */
+const TK1 = '<svg viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.3l2.9 2.9L12.6 3"/></svg>';
+const TK2 = '<svg viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.3l2.9 2.9L10.1 3"/><path d="M7.2 8.4l.8.8L14.2 3"/></svg>';
+const TKC = '<svg viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8.5" cy="6" r="4.6"/><path d="M8.5 3.6V6l1.6 1"/></svg>';
+function tickConv(){ const f = MSG.peer; return f && me ? (MSG.dm || []).find(c => c.id === pairId(me.uid, f.id)) : null; }
+function tickState(m){
+  if (m._p) return 'p';
+  const c = tickConv(), pid = MSG.peer && MSG.peer.id; if (!c || !pid) return 's';
+  if (((c.read || {})[pid] || 0) >= m.at) return 'r';
+  if (((c.dlv || {})[pid] || 0) >= m.at) return 'd';
+  return 's';
+}
+function tickHtml(m){ const st = tickState(m); return `<span class="tk ${st}" data-at="${m.at}">${st === 'p' ? TKC : st === 's' ? TK1 : TK2}</span>`; }
+function tickRefresh(){
+  const L = $('chatList'); if (!L || !isOpen('chatPage')) return;
+  L.querySelectorAll('.tk[data-at]').forEach(el => { const m = MSG.th.find(x => x.from === me.uid && String(x.at) === el.dataset.at); if (!m) return;
+    const st = tickState(m); if (!el.classList.contains(st)){ el.className = 'tk ' + st; el.innerHTML = st === 'p' ? TKC : st === 's' ? TK1 : TK2; } });
+}
+/* bana gelen mesajlar telefonuma ulaşınca "ulaştı" yaz (uygulama açıkken) */
+const DLV_DONE = {};
+function dlvMark(){
+  if (!FB || !me || !MSG.dm) return;
+  for (const c of MSG.dm){ const l = c.last; if (!l || l.from === me.uid || !l.at) continue;
+    if (((c.dlv || {})[me.uid] || 0) >= l.at || DLV_DONE[c.id] >= l.at) continue; DLV_DONE[c.id] = l.at;
+    try { FB.F.setDoc(FB.F.doc(FB.db, 'dms', c.id), { members:c.members, dlv:{ [me.uid]:Math.max(Date.now(), l.at) } }, { merge:true }).catch(() => {}); } catch(_){} }
+}
+{ const _mb = msgBadges; msgBadges = function(){ const r = _mb.apply(this, arguments); try { dlvMark(); tickRefresh(); } catch(_){} return r; }; }
+setInterval(tickRefresh, 1500);
+</script>
+<script>
+/* ===================== v211: Mesaja uzun bas → seç =====================
+   Üst panel: ✕ · Yanıtla · Kopyala · Sil (sadece kendi mesajın, herkesten siler)
+   Mesajın üstünde: tepki çubuğu ❤️ 👍 😂 😮 😢 (tekrar basınca tepki kalkar) */
+const DMX = { tr:{ you:'Sen', deleted:'Bu mesaj silindi', copied:'Kopyalandı', delQ:'Silmek için tekrar bas', voice:'🎤 Sesli mesaj', delFail:'Silinemedi', rxFail:'Tepki eklenemedi' },
+              az:{ you:'Sən', deleted:'Bu mesaj silindi', copied:'Kopyalandı', delQ:'Silmək üçün yenidən bas', voice:'🎤 Səsli mesaj', delFail:'Silinmədi', rxFail:'Reaksiya əlavə olunmadı' } };
+const dmx = k => (DMX[settings.ui === 'az' ? 'az' : 'tr'] || DMX.tr)[k];
+const RX = ['❤️', '👍', '😂', '😮', '😢'];
+const SEL = { id:null, t:0, delArm:0 };
+const IC = {
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  reply:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v4"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',
+  del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>' };
+const peerName = () => (MSG.peer && MSG.peer.name) || '';
+const msgById = id => MSG.th.find(x => x.id === id);
+function rxHtml(m){ const v = Object.values(m.rx || {}).filter(Boolean); if (!v.length) return ''; const c = {}; v.forEach(e => c[e] = (c[e] || 0) + 1);
+  return `<span class="rxs">${Object.entries(c).map(([e, n]) => e + (n > 1 ? `<i>${n}</i>` : '')).join('')}</span>`; }
+function dmBub(m){
+  const mine = m.from === me.uid, id = escH(m.id || '');
+  if (m.del) return `<div class="bub${mine ? ' me' : ''} del" data-id="${id}"><span class="dl">🚫 ${escH(dmx('deleted'))}</span><small>${fmtT(m.at)}</small></div>`;
+  const q = m.rep ? `<div class="rq" data-rid="${escH(m.rep.id || '')}"><b>${escH(m.rep.f === me.uid ? dmx('you') : '@' + peerName())}</b><span>${escH(m.rep.t || '')}</span></div>` : '';
+  const rx = rxHtml(m);
+  return `<div class="bub${mine ? ' me' : ''}${m.audio ? ' vmb' : ''}${rx ? ' hasrx' : ''}" data-id="${id}">${q}${m.audio ? vmHtml(m) : `<span>${msgTxt(m.text)}</span>`}<small>${fmtT(m.at)}${mine ? tickHtml(m) : ''}</small>${rx}</div>`;
+}
+/* ---- üst panel + tepki çubuğu ---- */
+function selUI(){
+  const head = $('chatPage').querySelector('.s-head'); let a = $('chAct');
+  if (!a){ head.insertAdjacentHTML('beforeend', `<div class="ch-act" id="chAct" hidden><button data-a="x" aria-label="Kapat">${IC.x}</button><span class="n"></span><button data-a="reply" aria-label="Yanıtla">${IC.reply}</button><button data-a="copy" aria-label="Kopyala">${IC.copy}</button><button data-a="del" class="dng" aria-label="Sil">${IC.del}</button></div>`);
+    a = $('chAct'); a.onclick = e => { const b = e.target.closest('button[data-a]'); if (b) selAct(b.dataset.a, b); }; }
+  let r = $('rxBar');
+  if (!r){ document.body.insertAdjacentHTML('beforeend', `<div class="rxbar" id="rxBar" hidden>${RX.map(e => `<button data-rx="${e}">${e}</button>`).join('')}</div>`);
+    r = $('rxBar'); r.onclick = e => { const b = e.target.closest('[data-rx]'); if (b) selReact(b.dataset.rx); }; }
+  return { a, r };
+}
+function selOpen(id){
+  const m = msgById(id); if (!m || m.del) return;
+  SEL.id = id; SEL.t = Date.now(); SEL.delArm = 0; if (navigator.vibrate) try { navigator.vibrate(25); } catch(_){}
+  const { a, r } = selUI(), mine = m.from === me.uid;
+  a.querySelector('[data-a="copy"]').hidden = !!m.audio; a.querySelector('[data-a="del"]').hidden = !mine; a.querySelector('[data-a="del"]').classList.remove('arm');
+  a.querySelector('.n').textContent = ''; a.hidden = false;
+  const myRx = (m.rx || {})[me.uid]; r.querySelectorAll('[data-rx]').forEach(b => b.classList.toggle('mine', b.dataset.rx === myRx));
+  r.hidden = false; selReapply();
+  try { armBack(); } catch(_){}
+}
+function selClose(){ SEL.id = null; SEL.delArm = 0; const a = $('chAct'), r = $('rxBar'); if (a) a.hidden = true; if (r) r.hidden = true;
+  document.querySelectorAll('#chatList .bub.sel').forEach(b => b.classList.remove('sel')); }
+function selReapply(){
+  if (!SEL.id) return; const L = $('chatList'); if (!L) return;
+  L.querySelectorAll('.bub.sel').forEach(b => b.classList.remove('sel'));
+  const b = L.querySelector(`.bub[data-id="${CSS.escape(SEL.id)}"]`); if (!b){ selClose(); return; }
+  b.classList.add('sel'); selPos(b);
+}
+function selPos(b){
+  const r = $('rxBar'); if (!r || r.hidden) return; b = b || ($('chatList') && $('chatList').querySelector(`.bub[data-id="${CSS.escape(SEL.id || '')}"]`)); if (!b) return;
+  const br = b.getBoundingClientRect(), hb = $('chatPage').querySelector('.s-head').getBoundingClientRect().bottom, rw = r.offsetWidth || 240, rh = r.offsetHeight || 52;
+  let top = br.top - rh - 8; if (top < hb + 6) top = Math.min(innerHeight - rh - 8, br.bottom + 8);
+  let left = b.classList.contains('me') ? br.right - rw : br.left; left = Math.max(8, Math.min(innerWidth - rw - 8, left));
+  r.style.top = top + 'px'; r.style.left = left + 'px';
+}
+async function selReact(e){
+  const m = msgById(SEL.id); selClose(); if (!m || !FB) return; const pid = pairId(me.uid, MSG.peer.id), same = (m.rx || {})[me.uid] === e;
+  try { await FB.F.updateDoc(FB.F.doc(FB.db, 'dms', pid, 'msgs', m.id), { ['rx.' + me.uid]:same ? FB.F.deleteField() : e }); } catch(err){ console.warn(err); toast(dmx('rxFail')); }
+}
+async function selAct(k, btn){
+  const m = msgById(SEL.id); if (k === 'x' || !m){ selClose(); return; }
+  if (k === 'reply'){ selClose(); dmReplySet(m); return; }
+  if (k === 'copy'){ selClose(); try { await navigator.clipboard.writeText(m.text || ''); toast(dmx('copied')); } catch(_){ toast(dmx('copied')); } return; }
+  if (k === 'del'){
+    if (m.from !== me.uid) return;
+    if (!SEL.delArm || Date.now() - SEL.delArm > 3500){ SEL.delArm = Date.now(); btn.classList.add('arm'); toast(dmx('delQ')); return; }
+    selClose(); const pid = pairId(me.uid, MSG.peer.id), F = FB.F;
+    try {
+      await F.updateDoc(F.doc(FB.db, 'dms', pid, 'msgs', m.id), { del:true, text:'', audio:F.deleteField(), rep:F.deleteField(), rx:F.deleteField() });
+      const c = (MSG.dm || []).find(x => x.id === pid);
+      if (c && c.last && c.last.at === m.at) F.setDoc(F.doc(FB.db, 'dms', pid), { members:[me.uid, MSG.peer.id].sort(), last:{ t:'🚫 ' + dmx('deleted'), from:me.uid, at:m.at } }, { merge:true }).catch(() => {});
+    } catch(err){ console.warn(err); toast(dmx('delFail')); }
+  }
+}
+/* ---- yanıt çubuğu (yazı satırının üstünde) ---- */
+function dmReplySet(m){
+  MSG.reply = { id:m.id, f:m.from, t:(m.audio ? dmx('voice') : (m.text || '')).slice(0, 80) };
+  const foot = $('chatFoot'); if (!foot) return; let rb = $('rBar');
+  if (!rb){ const form = foot.querySelector('form.composer[data-c="dmIn"]'); if (!form) return;
+    (foot.querySelector('.vm-rec') || form).insertAdjacentHTML('beforebegin', `<div class="rbar" id="rBar"><div class="rb-t"><b></b><span></span></div><button type="button" aria-label="Kapat">✕</button></div>`);
+    rb = $('rBar'); rb.querySelector('button').onclick = dmReplyClear; }
+  rb.querySelector('b').textContent = m.from === me.uid ? dmx('you') : '@' + peerName(); rb.querySelector('span').textContent = MSG.reply.t; rb.hidden = false;
+  const i = $('dmIn'); if (i) try { i.focus(); } catch(_){}
+}
+function dmReplyClear(){ MSG.reply = null; const rb = $('rBar'); if (rb) rb.hidden = true; }
+/* ---- uzun basma ---- */
+let lpT = null, lpXY = null;
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('#chatList .bub'); if (!b || e.target.closest('.vm-p, .rq') || b.classList.contains('del')) return;
+  const id = b.dataset.id; if (!id) return; lpXY = [e.clientX, e.clientY]; clearTimeout(lpT);
+  lpT = setTimeout(() => { lpT = null; selOpen(id); }, 430);
+}, { passive:true });
+const lpCancel = () => { clearTimeout(lpT); lpT = null; };
+document.addEventListener('pointerup', lpCancel, { passive:true }); document.addEventListener('pointercancel', lpCancel, { passive:true });
+document.addEventListener('pointermove', e => { if (lpT && lpXY && Math.hypot(e.clientX - lpXY[0], e.clientY - lpXY[1]) > 10) lpCancel(); }, { passive:true });
+/* seçimi kapat: başka yere dokununca (seçimi açan dokunuşun bırakılması hariç) */
+document.addEventListener('click', e => {
+  const q = e.target.closest && e.target.closest('#chatList .rq');
+  if (q && !SEL.id){ const b = $('chatList').querySelector(`.bub[data-id="${CSS.escape(q.dataset.rid || '')}"]`); if (b){ b.scrollIntoView({ block:'center', behavior:'smooth' }); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); } return; }
+  if (!SEL.id || Date.now() - SEL.t < 450) return;
+  if (e.target.closest('#chAct, #rxBar')) return;
+  const b = e.target.closest('#chatList .bub'); if (b && b.dataset.id && b.dataset.id !== SEL.id && !b.classList.contains('del')){ selOpen(b.dataset.id); return; }
+  selClose();
+}, true);
+document.addEventListener('scroll', () => { if (SEL.id) selPos(); }, true);
+/* geri tuşu: önce seçimi kapatır; sohbetten çıkınca seçim ve yanıt temizlenir */
+{ const _cp = closePage; closePage = function(id){
+  if (id === 'chatPage' && SEL.id){ selClose(); try { armBack(); } catch(_){} return; }
+  if (id === 'chatPage'){ selClose(); dmReplyClear(); } return _cp.apply(this, arguments); }; }
+{ const _oc = openChat; openChat = function(){ selClose(); dmReplyClear(); const a = $('rBar'); if (a) a.remove(); return _oc.apply(this, arguments); }; }
 </script>
 </body>
 </html>

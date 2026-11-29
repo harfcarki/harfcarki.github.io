@@ -1,5 +1,5 @@
 // İsim Zinciri: önce internetten yeni sürümü al, internet yoksa kayıtlı sürümü aç
-const C = 'isim-zinciri-v209', WPC = 'iz-duvar-v1';
+const C = 'isim-zinciri-v211', WPC = 'iz-duvar-v1';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.json', './logo2-192.png', './logo2-512.png', './logo2-maskable.png', './logo2-apple.png'].map(u => new Request(u, { cache:'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim().then(() => slog('🔄 bildirim kodu ' + C + ' etkin'))));
 self.addEventListener('fetch', e => {
@@ -47,9 +47,11 @@ self.addEventListener('push', e => {
     const vis = list.some(c => c.visibilityState === 'visible' && c.url.startsWith(self.registration.scope));
     if (vis && d.type !== 'test'){ await slog('ℹ️ uygulama ekranda açık, bildirim gösterilmedi'); return; }
     const ui = await uiLang();
+    const dl = isDm ? dmDelivered(d.url) : null;   // v210: mesaj telefona ulaştı → gönderen ✓✓ görür
     await showSafe(d.title, { body: d.body || '', icon: 'logo2-192.png', badge: 'logo2-192.png', tag: d.tag || d.type, renotify: true,
       requireInteraction: d.type === 'invite', vibrate: [200, 100, 200], data: { url: d.url || './', type: isDm ? 'dm' : (d.type || '') },
       actions: d.a1 ? [{ action:'go', title:d.a1 }, { action:'no', title:d.a2 || '✕' }] : [] }, isDm, ui);
+    if (dl) await slog((await dl) ? '✅ ulaştı bilgisi yazıldı' : '⚠️ ulaştı bilgisi yazılamadı');
   })());
 });
 self.addEventListener('notificationclick', e => {
@@ -135,7 +137,26 @@ async function dmReply(u, text){
     return true;
   } catch(_){ return false; }
 }
-async function dmMarkRead(u){
+/* v210: "ulaştı" (✓✓) ve "okundu" bilgisi en az son mesajın zamanı olarak yazılır (telefon saatleri farklı olsa da şaşmaz) */
+async function dmStamp(u, fields){
+  try {
+    const peer = new URL(u || './', self.registration.scope).searchParams.get('dm'); if (!peer || peer === 'test') return false;
+    const me = await authUser(); if (!me || !me.uid) return false;
+    const tok = await idToken(me); if (!tok) return false;
+    const pid = [me.uid, peer].sort().join('_'), H = { 'Content-Type':'application/json', Authorization:'Bearer ' + tok };
+    const base = `https://firestore.googleapis.com/v1/projects/${FB_PID}/databases/(default)/documents/dms/${pid}`;
+    let lastAt = 0; try { const g = await fetch(base, { headers:H }); if (g.ok){ const j = await g.json(); const la = j.fields && j.fields.last && j.fields.last.mapValue.fields.at; lastAt = Number(la && (la.integerValue || la.doubleValue) || 0); } } catch(_){}
+    const v = String(Math.max(Date.now(), lastAt));
+    const fp = fields.map(f => 'updateMask.fieldPaths=' + encodeURIComponent(f + '.`' + me.uid + '`')).join('&');
+    const body = { fields:{} }; fields.forEach(f => body.fields[f] = { mapValue:{ fields:{ [me.uid]:{ integerValue:v } } } });
+    const r = await fetch(base + '?' + fp + '&currentDocument.exists=true', { method:'PATCH', headers:H, body:JSON.stringify(body) });
+    if (!r.ok) await slog('⚠️ ' + fields.join('+') + ' yazılamadı: HTTP ' + r.status);
+    return r.ok;
+  } catch(_){ return false; }
+}
+const dmDelivered = u => dmStamp(u, ['dlv']);
+async function dmMarkRead(u){ return dmStamp(u, ['read', 'dlv']); }
+async function dmMarkReadOld(u){
   try {
     const peer = new URL(u || './', self.registration.scope).searchParams.get('dm'); if (!peer) return false;
     const me = await authUser(); if (!me || !me.uid) return false;
