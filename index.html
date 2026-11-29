@@ -2372,7 +2372,7 @@ form.og-type .hint-btn .hb-n{min-width:15px;height:15px;font-size:10px;line-heig
             </ul>
             <button class="btn ghost sm" id="setHow" data-i18n="howBtn" style="margin:4px 0 10px">❓ Nasıl oynanır?</button><br>
             <a class="linkbtn" href="gizlilik.html" target="_blank" rel="noopener" data-i18n="privLink" style="display:inline-block;margin-bottom:8px">🔒 Gizlilik politikası</a><br>
-            <small id="appVer" style="display:block;font-weight:800;margin-bottom:2px"></small><small id="swVer" style="display:block;opacity:.75;margin-bottom:2px"></small><button type="button" class="linkbtn" id="testDm" style="margin:2px 0 6px;font-size:13px">🔔 Mesaj bildirimini dene</button><small data-i18n="aboutVer">Sürüm 1.0 · Eklediğin isimler bu cihazda saklanır.</small>
+            <small id="appVer" style="display:block;font-weight:800;margin-bottom:2px"></small><small id="swVer" style="display:block;opacity:.75;margin-bottom:2px"></small><button type="button" class="linkbtn" id="testDm" style="margin:2px 0 6px;font-size:13px">🔔 Mesaj bildirimini dene</button> <button type="button" class="linkbtn" id="logBtn" style="margin:2px 0 6px;font-size:13px">📋 Bildirim günlüğü</button><pre id="logBox" hidden style="white-space:pre-wrap;font-size:11.5px;line-height:1.45;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:300px;overflow:auto;margin:4px 0 8px;text-align:left"></pre><small data-i18n="aboutVer">Sürüm 1.0 · Eklediğin isimler bu cihazda saklanır.</small>
           </div>
         </div>
       </section>
@@ -3727,7 +3727,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '204';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '205';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -3750,7 +3750,7 @@ async function fbInit(){
   try {
     const base = `https://www.gstatic.com/firebasejs/${FBV}/`;
     const [A, U, F] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
-    import(base + 'firebase-messaging.js').then(M => { FB.M = M; pushInit(); }).catch(e => console.warn('messaging', e));
+    import(base + 'firebase-messaging.js').then(M => { FB.M = M; pushInit(); }).catch(e => { console.warn('messaging', e); try { plog('⚠️ bildirim modülü yüklenemedi: ' + (e && e.message || e)); } catch(_){} });
     const app = A.initializeApp(FB_CFG);
     const auth = U.getAuth(app); auth.languageCode = settings.ui;
     const db = F.getFirestore(app);
@@ -6080,12 +6080,13 @@ async function pushToken(){
     await FB.F.setDoc(FB.F.doc(FB.db, 'users', me.uid, 'tokens', tok), { at:Date.now(), lang:settings.ui, ua:navigator.userAgent.slice(0, 120) });
     if (last && last !== tok) FB.F.deleteDoc(FB.F.doc(FB.db, 'users', me.uid, 'tokens', last)).catch(() => {});
     try { localStorage.setItem('iz-push-tok', tok); } catch(_){}
-    pushOK = true;
-  } catch(e){ console.warn('push token', e); }
+    pushOK = true; plog('🔑 bu telefonun bildirim kaydı tamam' + (last && last !== tok ? ' (yenilendi)' : ''));
+  } catch(e){ console.warn('push token', e); plog('⚠️ bildirim kaydı yapılamadı: ' + (e && e.message || e)); }
 }
 async function pushInit(){
   const show = 'Notification' in window && me && profile && Notification.permission !== 'granted';
   $('pushCard').classList.toggle('show', !!show);
+  if (me && FB && FB.M && 'Notification' in window && Notification.permission === 'granted' && !(await pushSupported())) plog('⚠️ bu tarayıcı arka plan bildirimini desteklemiyor');
   if (me && FB && FB.M && (await pushSupported()) && me && Notification.permission === 'granted' && !pushOK) pushToken();
 }
 $('pushBtn').onclick = async () => {
@@ -6126,6 +6127,20 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 /* v203: Ayarlar'da bildirim kodunun sürümü + deneme mesaj bildirimi (düğmeler görünüyor mu?) */
 function swAsk(){ try { navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage({ iz:'swv' })); } catch(_){} }
 if ('serviceWorker' in navigator) setTimeout(swAsk, 1500);
+/* v205: bildirim günlüğü (telefonda tutulur; sorun olursa ekran görüntüsünü gönder) */
+let PLQ = Promise.resolve();
+function plog(m){
+  const z = n => String(n).padStart(2, '0'), d = new Date(), line = `${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())} 📱 ${m}`;
+  try { PLQ = PLQ.then(() => caches.open('iz-meta').then(c => c.match('./__log').then(r => r ? r.text() : '').then(t => c.put('./__log', new Response((t ? t.split('\n') : []).concat(line).slice(-60).join('\n')))))).catch(() => {}); } catch(_){}
+}
+async function showLog(){
+  const box = $('logBox'); let t = '';
+  try { const c = await caches.open('iz-meta'), r = await c.match('./__log'); t = r ? await r.text() : ''; } catch(_){}
+  const perm = 'Notification' in window ? Notification.permission : 'yok';
+  const head = [`Sürüm: v${APP_V} · bildirim izni: ${perm} · kayıt: ${pushOK ? 'tamam' : 'yok'} · sunucu: ${PUSH.url ? 'var' : 'yok'} · giriş: ${me ? 'var' : 'yok'}`, '—'];
+  box.textContent = head.concat(t ? t.split('\n').reverse() : ['(henüz kayıt yok)']).join('\n'); box.hidden = false;
+}
+$('logBtn').onclick = () => { if (!$('logBox').hidden){ $('logBox').hidden = true; return; } showLog(); };
 $('testDm').onclick = async () => {
   try {
     if (!('Notification' in window)){ toast(ot('pushNo')); return; }
@@ -6439,7 +6454,7 @@ async function sendDm(text){
     b.set(mref, { from:me.uid, text, at });
     b.set(F.doc(db, 'dms', pid), { members:[me.uid, f.id].sort(), names:{ [me.uid]:mine.name, [f.id]:f.name }, photos:{ [me.uid]:mine.photo || '', [f.id]:f.photo || '' },
       last:{ t:text.slice(0, 80), from:me.uid, at }, read:{ [me.uid]:at } }, { merge:true });
-    await b.commit(); notify('dm', 'dms/' + pid + '/msgs/' + mref.id);
+    await b.commit(); notify('dm', 'dms/' + pid + '/msgs/' + mref.id, true).then(r => plog('📤 mesaj bildirimi: ' + (r && typeof r.sent === 'number' ? (r.sent ? 'karşı tarafın ' + r.sent + ' cihazına gönderildi' : 'karşı tarafın kayıtlı cihazı yok (0) — bildirimi açması gerek') : 'sunucu cevabı: ' + JSON.stringify(r).slice(0, 120))));
   } catch(e){ console.warn(e); toast(t('netErr')); }
 }
 $('chatPage').querySelector('[data-close]').addEventListener('click', () => { if (MSG.thUnsub){ MSG.thUnsub(); MSG.thUnsub = null; } MSG.peer = null; });
