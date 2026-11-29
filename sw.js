@@ -1,5 +1,5 @@
 // İsim Zinciri: önce internetten yeni sürümü al, internet yoksa kayıtlı sürümü aç
-const C = 'isim-zinciri-v201', WPC = 'iz-duvar-v1';
+const C = 'isim-zinciri-v202', WPC = 'iz-duvar-v1';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.json', './logo2-192.png', './logo2-512.png', './logo2-maskable.png', './logo2-apple.png'].map(u => new Request(u, { cache:'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
@@ -23,10 +23,12 @@ self.addEventListener('push', e => {
   try { const j = e.data ? e.data.json() : {}; d = j.data || j; } catch(_){}
   if (!d.title) return;
   // Uygulama şu an ekranda açıksa (davet zaten uygulamanın içinde görünür) çift bildirim gösterme
-  const show = () => self.registration.showNotification(d.title, {
+  const show = () => uiLang().then(ui => self.registration.showNotification(d.title, {
     body: d.body || '', icon: 'logo2-192.png', badge: 'logo2-192.png', tag: d.tag || d.type, renotify: true,
-    requireInteraction: d.type === 'invite', vibrate: [200, 100, 200], data: { url: d.url || './' },
-    actions: d.a1 ? [{ action:'go', title:d.a1 }, { action:'no', title:d.a2 || '✕' }] : [] });
+    requireInteraction: d.type === 'invite', vibrate: [200, 100, 200], data: { url: d.url || './', type: d.type || '' },
+    // v202: mesaj bildiriminde "Cevapla" ve "Okundu olarak işaretle"
+    actions: d.type === 'dm' ? [{ action:'reply', title:DML[ui].reply }, { action:'read', title:DML[ui].read }]
+      : d.a1 ? [{ action:'go', title:d.a1 }, { action:'no', title:d.a2 || '✕' }] : [] }));
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     const vis = list.some(c => c.visibilityState === 'visible' && c.url.startsWith(self.registration.scope));
     if (vis && d.type !== 'test') return;
@@ -36,9 +38,49 @@ self.addEventListener('push', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   if (e.action === 'no') return;
-  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+  const nd = e.notification.data || {};
+  // v202: "Okundu olarak işaretle" — uygulamayı açmadan sohbeti okundu yapar (olmazsa sohbeti açar)
+  if (e.action === 'read' && nd.type === 'dm'){ e.waitUntil(dmMarkRead(nd.url).then(ok => ok || openUrl(nd.url))); return; }
+  // "Cevapla" — sohbet açılır, yazı satırı hazır olur
+  if (e.action === 'reply' && nd.type === 'dm'){ e.waitUntil(openUrl(String(nd.url || './') + '&yaz=1')); return; }
+  e.waitUntil(openUrl(nd.url)); });
+function openUrl(u){
+  const url = new URL(u || './', self.registration.scope).href;
+  return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     for (const c of list){ if (c.url.startsWith(self.registration.scope)){ c.postMessage({ iz:'nav', url }); return c.focus(); } }
     return self.clients.openWindow(url);
-  }));
-});
+  });
+}
+/* ---- v202: bildirimden "okundu" işaretleme (uygulama kapalıyken) ----
+   Uygulamanın telefonda sakladığı giriş bilgisi kullanılır; gizli anahtar yoktur (Firebase web anahtarı herkese açıktır). */
+const FB_KEY = 'AIzaSyCT9rG7VHOzsX5u5zzTRNEGNXjRjMtyMfM', FB_PID = 'isim-zinciri-aeb8d';
+const DML = { tr:{ reply:'Cevapla', read:'Okundu olarak işaretle' }, az:{ reply:'Cavab ver', read:'Oxundu kimi qeyd et' } };
+function uiLang(){ return caches.open('iz-meta').then(c => c.match('./__ui')).then(r => r ? r.text() : 'tr').then(v => v === 'az' ? 'az' : 'tr').catch(() => 'tr'); }
+function authUser(){
+  return new Promise(res => {
+    let rq; try { rq = indexedDB.open('firebaseLocalStorageDb'); } catch(_){ return res(null); }
+    rq.onerror = () => res(null);
+    rq.onsuccess = () => { try { const db = rq.result, g = db.transaction('firebaseLocalStorage', 'readonly').objectStore('firebaseLocalStorage').get('firebase:authUser:' + FB_KEY + ':[DEFAULT]');
+      g.onsuccess = () => res((g.result && g.result.value) || null); g.onerror = () => res(null); } catch(_){ res(null); } };
+  });
+}
+async function idToken(u){
+  const st = u && u.stsTokenManager; if (!st) return null;
+  if (st.accessToken && st.expirationTime && st.expirationTime - Date.now() > 60000) return st.accessToken;
+  if (!st.refreshToken) return null;
+  const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' },
+    body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(st.refreshToken) });
+  if (!r.ok) return null; const j = await r.json(); return j.id_token || null;
+}
+async function dmMarkRead(u){
+  try {
+    const peer = new URL(u || './', self.registration.scope).searchParams.get('dm'); if (!peer) return false;
+    const me = await authUser(); if (!me || !me.uid) return false;
+    const tok = await idToken(me); if (!tok) return false;
+    const pid = [me.uid, peer].sort().join('_'), fp = 'read.`' + me.uid + '`';
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB_PID}/databases/(default)/documents/dms/${pid}?updateMask.fieldPaths=${encodeURIComponent(fp)}&currentDocument.exists=true`, {
+      method:'PATCH', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tok },
+      body: JSON.stringify({ fields:{ read:{ mapValue:{ fields:{ [me.uid]:{ integerValue:String(Date.now()) } } } } } }) });
+    return r.ok;
+  } catch(_){ return false; }
+}

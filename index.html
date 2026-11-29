@@ -3727,7 +3727,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '201';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '202';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -6102,7 +6102,7 @@ function handleNav(url){
   try {
     const q = new URL(url, location.href).searchParams;
     if (q.get('oda')){ linkRoom = q.get('oda').toUpperCase(); linkPin = (q.get('p') || '').replace(/\D/g, '').slice(0, 4) || null; if (fbReady) tryLinkJoin(); return; }
-    if (q.get('arkadas')){ navWant = 'friends'; } else if (q.get('panel')){ navWant = 'panel'; } else if (q.get('mesaj')){ navWant = 'msg'; } else if (q.get('dm')){ navWant = 'dm:' + q.get('dm'); } else if (q.get('bildirim')){ navWant = 'nt'; }
+    if (q.get('arkadas')){ navWant = 'friends'; } else if (q.get('panel')){ navWant = 'panel'; } else if (q.get('mesaj')){ navWant = 'msg'; } else if (q.get('dm')){ navWant = 'dm:' + q.get('dm') + (q.get('yaz') ? ':yaz' : ''); } else if (q.get('bildirim')){ navWant = 'nt'; }
     runNavWant();
   } catch(_){}
 }
@@ -6113,10 +6113,18 @@ function runNavWant(){
   else if (w === 'msg'){ openSettings(); armBack(); setTimeout(() => { $('fbSec').scrollIntoView({ block:'center', behavior:'smooth' }); renderMyFb(); }, 400); }
   else if (w === 'panel'){ const go = () => { if (isAdminUser){ admTab = 'rep'; openAdmin(); } }; isAdminUser ? go() : setTimeout(go, 2500); }
   else if (w === 'nt'){ setTimeout(openNt, 300); }
-  else if (w.startsWith('dm:')){ const id = w.slice(3); openMsgs('dm'); setTimeout(() => openChat(id), 400); }
+  else if (w.startsWith('dm:')){   // v202: liste yüklenene kadar bekleyip sohbeti aç; "Cevapla" ile gelindiyse yazı satırını hazırla
+    const [id, yaz] = w.slice(3).split(':'); openMsgs('dm'); let n = 0;
+    const go = () => { const ready = (OL.friends || []).some(x => x.id === id) || (MSG.dm || []).some(c => (c.members || []).includes(id));
+      if (!ready && n++ < 25){ setTimeout(go, 300); return; }
+      openChat(id); if (yaz) setTimeout(() => { const i = $('dmIn'); if (i){ i.focus(); try { i.click(); } catch(_){} } }, 450); };
+    setTimeout(go, 300); }
 }
-try { const q = new URLSearchParams(location.search); if (q.get('arkadas') || q.get('panel') || q.get('mesaj') || q.get('dm') || q.get('bildirim')){ navWant = q.get('arkadas') ? 'friends' : q.get('panel') ? 'panel' : q.get('dm') ? 'dm:' + q.get('dm') : q.get('bildirim') ? 'nt' : 'msg'; history.replaceState(null, '', location.pathname); } } catch(_){}
+try { const q = new URLSearchParams(location.search); if (q.get('arkadas') || q.get('panel') || q.get('mesaj') || q.get('dm') || q.get('bildirim')){ navWant = q.get('arkadas') ? 'friends' : q.get('panel') ? 'panel' : q.get('dm') ? 'dm:' + q.get('dm') + (q.get('yaz') ? ':yaz' : '') : q.get('bildirim') ? 'nt' : 'msg'; history.replaceState(null, '', location.pathname); } } catch(_){}
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.iz === 'nav') handleNav(e.data.url); });
+/* v202: bildirimdeki "Cevapla / Okundu" düğmeleri uygulamanın dilinde çıksın */
+function uiToSw(){ try { caches.open('iz-meta').then(c => c.put('./__ui', new Response(settings.ui === 'az' ? 'az' : 'tr'))).catch(() => {}); } catch(_){} }
+uiToSw(); document.addEventListener('visibilitychange', () => { if (document.hidden) uiToSw(); });
 
 /* ---------- Arkadaşlar her yerden + uygulamayı paylaş ---------- */
 function openFriends(){ if (maintBlock()) return; setTimeout(() => refreshPres(true), 0);
