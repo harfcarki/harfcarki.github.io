@@ -2159,6 +2159,16 @@ form.og-type .hint-btn .hb-n{min-width:15px;height:15px;font-size:10px;line-heig
 .bub.me small .tk{color:rgba(255,255,255,.78)}
 .bub.me small .tk.p{opacity:.55}
 .bub.me small .tk.r{color:#4cc9ff;filter:drop-shadow(0 0 1px rgba(0,40,70,.35))}
+/* v219: okunaklı saat + tik, emoji satırı boşluğu yarıya */
+#chatFoot .composer{margin-top:-6px}
+#chatFoot .emo{padding-bottom:1px}
+.bub.me small{opacity:1;color:rgba(255,255,255,.92);font-weight:500}
+.bub.me small .tk{color:rgba(255,255,255,.92)}
+.bub.me small .tk.r{color:#7fe0ff;filter:drop-shadow(0 0 1.5px rgba(0,30,60,.55))}
+:root[data-theme="dark"] .bub.me small{color:#0c3a2e}
+:root[data-theme="dark"] .bub.me small .tk{color:#0c3a2e}
+:root[data-theme="dark"] .bub.me small .tk.r{color:#0a47d1;filter:none}
+.bub.me small .tk svg{stroke-width:2.6}
 
 /* v211: mesaj seçme, üst işlem paneli, tepki çubuğu, yanıt, silindi */
 #chatPage .s-head{position:relative}
@@ -3854,7 +3864,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '218';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '219';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
