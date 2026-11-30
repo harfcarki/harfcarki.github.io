@@ -3795,7 +3795,7 @@ function pRenumber(){ [...$('pRows').children].forEach((r, i) => { r.querySelect
   $('pAdd').style.display = $('pRows').children.length >= 11 ? 'none' : ''; }
 $('pAdd').onclick = () => { if ($('pRows').children.length >= 11) return; $('pRows').insertAdjacentHTML('beforeend', pRow('', $('pRows').children.length)); pRenumber(); $('pRows').lastElementChild.querySelector('input').focus(); };
 $('pRows').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.parentElement.remove(); pRenumber(); };
-$('pCancel').onclick = $('pBack').onclick = () => closePage('pModal');
+$('pCancel').onclick = $('pBack').onclick = () => { closePage('pModal'); if (PS.start && !offGameOn()) showHome(); };
 $('pSave').onclick = () => {
   settings.players = [...$('pRows').querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean).slice(0, 11);
   const ch = PS.lang !== gameMode || PS.time !== settings.time || PS.rounds !== (+settings.rounds || 0);
@@ -3864,7 +3864,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '220';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '221';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -6856,15 +6856,38 @@ function navTop(){
 }
 let backArmed = false;
 function armBack(){ if (!backArmed){ try { history.pushState({ iz:1 }, ''); backArmed = true; } catch(_){} } }
+/* v221: geri tuşu katman katman — önce en üstteki küçük pencere, sonra sayfa, sonra oyun; hiçbir şey açık değilse uygulama kapanır */
+function backTop(){
+  const vis = el => el && el.classList.contains('show');
+  if (vis($('tut'))) return () => closeTut();
+  if ($('hintMenu')) return () => hintMenuClose();
+  if (vis($('imgView'))) return () => $('imgView').classList.remove('show');
+  if (vis($('wpPop'))) return () => $('wpPop').classList.remove('show');
+  if (vis($('modal'))) return () => $('mNo').click();
+  if (vis($('closeBox'))) return () => $('closeBox').classList.remove('show');
+  if (vis($('invPick'))) return () => $('invPick').classList.remove('show');
+  const lb = [...document.querySelectorAll('.leftbox.show')].filter(x => x.id !== 'maintBox').pop();
+  if (lb) return () => { lb.dispatchEvent(new MouseEvent('click', { bubbles:true }));
+    if (lb.classList.contains('show')){ const c = lb.querySelector('[id$="No"],[id$="X"],[id$="Cancel"],[id$="Ok"],[id$="Close"]'); if (c) c.click(); }
+    if (lb.classList.contains('show')) lb.classList.remove('show'); };
+  if (vis($('timeout')) || vis($('sumModal')) || document.querySelector('#endBox.show')) return 'hold';   // tur sonu ekranları: oyun akışı bozulmasın
+  if (isOpen('pModal')) return () => $('pBack').click();
+  const top = navTop(); if (!top) return null;
+  if (top === 'roomPage') return () => $('rmBack').click();
+  if (top === 'chatPage' && typeof SEL !== 'undefined' && SEL.id) return () => selClose();
+  if (top === 'sheet') return () => closeSettings();
+  if (top === 'game') return () => askCloseGame();
+  return () => closePage(top);
+}
+function backOpen(){ const r = backTop(); return !!r; }
 window.addEventListener('popstate', () => {
   backArmed = false;
-  if ($('tut').classList.contains('show')){ closeTut(); if (navTop()) armBack(); return; }
-  if (navTop() === 'roomPage'){ $('rmBack').click(); if (navTop()) armBack(); return; }
-  const top = navTop(); if (!top) return;
-  if ($('closeBox').classList.contains('show')){ $('closeBox').classList.remove('show'); armBack(); return; }
-  if (top === 'game'){ askCloseGame(); if (navTop()) armBack(); return; } else if (top === 'sheet') closeSettings(); else closePage(top);
-  if (navTop()) armBack();
+  const f = backTop();
+  if (f && f !== 'hold'){ try { f(); } catch(_){} }
+  if (backOpen()) armBack();
 });
+/* Android Chrome, kullanıcı dokunmadan eklenen geçmiş kaydını atlayabiliyor; bu yüzden her dokunuşta kaydı tazele */
+['pointerdown','keydown'].forEach(ev => document.addEventListener(ev, () => { if (!backArmed && backOpen()) armBack(); }, true));
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closePage(b.dataset.close));
 
 /* ---------- Açılış ekranı ---------- */
