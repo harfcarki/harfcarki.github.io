@@ -1933,6 +1933,7 @@
   .arow .grow:has(> .adm-b) > .adm-b{margin-block:-3px!important}
   .up-t .adm-b:has(.adm-tx){margin-block:-2px!important}
   .av:has(> .adm-b.on-av){position:relative;overflow:visible}
+  .av > img{border-radius:inherit}   /* v225: rozetli avatarda (taşma açık) fotoğraf yine yuvarlak kalsın — tablette kare görünüyordu */
   .av > .adm-b.on-av{position:absolute;top:-2px;right:-4px;margin:0!important;font-size:12px!important;line-height:0;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
   .av > .adm-b.on-av svg{width:17px!important;height:17px!important;min-width:0!important;min-height:0!important}
   .arow .grow > b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
@@ -3871,7 +3872,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '224';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '225';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
