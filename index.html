@@ -2009,7 +2009,7 @@
   /* ===== v188: klavye açıkken her şey yukarı, mesaj kutusu tek satır ===== */
   @media (max-width:599px){
     body.playing.has-kb .stage{gap:4px!important}
-    body.has-kb .g-top .said-b{height:calc(2 * 28px + 6px)!important}
+    body.has-kb .g-top .said-b{height:calc(3 * 28px + 6px)!important}
     body.playing.has-kb #offStatus{margin-top:0!important;margin-bottom:0!important}
     body.playing.has-kb .wheel-area{padding-top:0!important;padding-bottom:4px!important}
     body.playing.has-kb .wheel-area .wcol > #tSec{margin-bottom:calc(var(--w) * .09 + 1px)!important;height:22px}
@@ -2051,7 +2051,7 @@
   }
 
   @media (max-width:599px) and (max-height:700px){
-    body.has-kb .g-top .said-b{height:calc(28px + 6px)!important}
+    body.has-kb .g-top .said-b{height:calc(3 * 26px + 6px)!important} body.has-kb .g-top .said li{height:26px}
     body.playing.has-kb{padding-top:max(6px, env(safe-area-inset-top))!important;padding-bottom:max(2px, env(safe-area-inset-bottom))!important}
     body.playing.has-kb .stage{gap:3px!important}
     body.playing.has-kb .wheel-area.has-pcol{--w:min(40vw, 16dvh, 150px, calc(100vw - min(38vw,150px) - 84px))!important}
@@ -2115,6 +2115,8 @@
 .hint-menu .hm-it b{display:block;font-size:15px}
 .hint-menu .hm-it small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
 .hint-menu .hm-it:disabled{opacity:.45;cursor:default}
+.hint-menu .hm-bn{font-size:12px;font-weight:800;color:#d9480f;background:#ffe8cc;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+.hint-menu .hm-ft{font-size:11.5px;color:var(--muted);line-height:1.4;padding:8px 8px 2px}
 .hint-menu .hm-it:not(:disabled):active{background:var(--accent-2)}
 
 /* v201: lamba her satırda tam yuvarlak ve satırın içinde kalsın */
@@ -2169,6 +2171,7 @@ form.og-type .hint-btn .hb-n{min-width:15px;height:15px;font-size:10px;line-heig
 :root[data-theme="dark"] .bub.me small .tk{color:#0c3a2e}
 :root[data-theme="dark"] .bub.me small .tk.r{color:#0a47d1;filter:none}
 .bub.me small .tk svg{stroke-width:2.6}
+:root[data-theme="dark"] .bub.me small .tk:not(.r) svg{stroke-width:2.1}   /* v223: koyu temada siyah tikler %20 ince */
 
 /* v211: mesaj seçme, üst işlem paneli, tepki çubuğu, yanıt, silindi */
 #chatPage .s-head{position:relative}
@@ -2726,6 +2729,8 @@ const fold = k => k.replace(/ı/g,'i').replace(/ə/g,'e').replace(/x/g,'h').repl
 const FOLDSET = {};
 /* Tekrar kuralı: çift isimde sadece İLK isim sayılır ("Ahmet" söylendiyse "Ahmet Ali" de tekrar; "Mahmut" serbest) */
 const headKey = k => fold(String(k || '').trim().split(/\s+/)[0] || '');
+const tailKey = k => { const p = String(k || '').trim().split(/\s+/); return p.length > 1 ? fold(p[p.length - 1]) : ''; };   // v222: çift ismin 2. kısmı
+var GSAID = [];   // v222: tek telefon — önceki turlarda geçerli sayılan isimler (oyun bitene kadar tekrar sayılır)
 /* Ses tanıma Azerbaycan harflerini (ə, x, q…) yazamazsa doğru isme çevir */
 const loose = k => fold(k).replace(/ç/g,'c').replace(/ö/g,'o').replace(/ü/g,'u').replace(/[gğ]/g,'k').replace(/y$/,'');
 const FIXMAP = {};
@@ -3277,6 +3282,7 @@ function spin(){
     sfx('land'); spinning = false; current = pick; used.add(pick); roundNo++; try { micPrep('off' + roundNo); } catch(_){} if (!ONL) try { osRound(); } catch(_){}
     if (isMix(gameMode)){ lang = mixPick(gameMode, pick); toast(ot('mixCat', ot('cat_' + kindOf(lang)))); }
     hub.textContent = pick; hub.classList.add('pop'); setTimeout(()=>hub.classList.remove('pop'), 300);
+    try { names.forEach(n => { if (!n.wrong && !n.unk && !n.rep) GSAID.push(n.key); }); } catch(_){}
     names = []; roundOver = false; statIdx = 0; statCounted = false;
     if (P()){ alive = settings.players.map(() => true); turn = startTurn % P(); startTurn++; }
     renderList(); drawWheel(); setPlaying(); keepAwake(true);
@@ -3303,7 +3309,7 @@ document.addEventListener('visibilitychange', () => { if (ONL) return; if (docum
 function resetSession(){
   osFlush(true); OS.counted = false;
   statFlush(); stopListening(); timerStop();
-  used.clear(); current = null; roundNo = 0; names = []; try { HINT.offG++; } catch(_){} statIdx = 0; statCounted = false; hub.textContent = '?'; roundOver = false; resetPlayers(); setPlaying(); keepAwake(false);
+  used.clear(); current = null; roundNo = 0; names = []; GSAID = []; try { HINT.offG++; } catch(_){} statIdx = 0; statCounted = false; hub.textContent = '?'; roundOver = false; resetPlayers(); setPlaying(); keepAwake(false);
   $('spinLabel').textContent = t('spin');
   $('legend').style.display = NAMESET[lang] ? 'flex' : 'none';
   drawWheel(); renderList();
@@ -3374,6 +3380,7 @@ function addName(words, hint){
   names.push({ text: pretty, key: k, heard, by: P() ? turn : -1, fast, ...(hint ? { hint:true } : {}) });
   recompute();
   const n = names[names.length-1];
+  try { strkHit('off:' + HINT.offG + '|' + n.by, n.hint ? 'hint' : (n.wrong || n.unk || n.rep) ? 'bad' : n.fast ? 'fast' : 'ok', P() ? pname(n.by) : ''); } catch(_){}
   if (n.fast && !n.wrong && !n.unk && !n.rep) ptsFloat(2, true, $('wheel').parentNode);
   else sfx(n.wrong || n.unk || n.rep ? 'bad' : 'ok');
   { const ok = !n.wrong && !n.unk && !n.rep;
@@ -3386,20 +3393,20 @@ function addName(words, hint){
 function removeName(i){ names.splice(i,1); recompute(); }
 /* Zinciri baştan hesapla: listede olmayan, yanlış harfli ve tekrar edilen isimler zinciri ilerletmez */
 function recompute(){
-  const seen = new Set();
+  const seen = new Set(GSAID.map(headKey)), seenT = new Set(GSAID.map(tailKey).filter(Boolean));
   let exp = current || '';
   names.forEach(n => {
-    const f = headKey(n.key);
+    const f = headKey(n.key), tl = tailKey(n.key);
     n.unk = !isKnown(n.key);
     n.wrong = !!exp && firstChar(n.key) !== exp; n.exp = exp;
-    n.rep = !n.wrong && seen.has(f);
-    if (!n.wrong && !n.unk && !n.rep){ seen.add(f); exp = lastLetter(n.key); }
+    n.rep = !n.wrong && (seen.has(f) || (!!tl && seenT.has(tl)));
+    if (!n.wrong && !n.unk && !n.rep){ seen.add(f); if (tl) seenT.add(tl); exp = lastLetter(n.key); }
   });
   renderList();
 }
 /* Sonraki ismin başlaması gereken harf: ı veya ğ ile biten isimde (Nazlı, Hacı) bir önceki harf geçer */
 /* "ı" ile biten kelime: Türkçede (I ile başlayan isim/şehir/ülke varsa) I'dan devam edilir; Azerbaycancada I ile başlayan ad yok, bir önceki harfe geçilir */
-function saidKeys(){ try { if (ONL && OL.room) return new Set((OL.room.names || []).map(n => n.k)); } catch(_){} return new Set((typeof names !== 'undefined' ? names : []).map(n => n.key)); }
+function saidKeys(){ try { if (ONL && OL.room) return new Set([...(OL.room.names || []).filter(n => n.k).map(n => n.k), ...(OL.room.gsd || [])]); } catch(_){} return new Set([...(typeof names !== 'undefined' ? names : []).map(n => n.key), ...GSAID]); }
 function iLeft(skipKey){ const S = NAMESET[lang]; if (!S) return false; const used = saidKeys(); for (const w of S){ if (w[0] === 'ı' && w !== skipKey && !used.has(w)) return true; } return false; }
 function effIdx(k){ const c = [...k]; let sk = (LANGS[lang] && LANGS[lang].skip) || 'ığ';
   if (baseL(lang) === 'tr' && sk.includes('ı') && iLeft(k)) sk = sk.replace('ı', '');
@@ -3556,7 +3563,7 @@ function timeUp(){
   hideCount(); $('timer').classList.remove('warn');
   if (navigator.vibrate) navigator.vibrate([200,100,200]);
   if (P() < 2){ endRound(P() === 1 ? null : null); return; }
-  const out = turn; alive[out] = false;
+  const out = turn; alive[out] = false; try { strkHit('off:' + HINT.offG + '|' + out, 'bad'); } catch(_){}
   const left = alive.map((a, i) => a ? i : -1).filter(i => i >= 0);
   if (left.length <= 1){ endRound(left[0] ?? null); return; }
   turn = nextAlive(out); renderPbar(); sfx('out');
@@ -3864,7 +3871,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '221';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '223';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -5857,7 +5864,7 @@ async function startGame(){
   const scores = {}; order.forEach(u => scores[u] = 0);
   const drop = {}; absent.forEach(u => drop['players.' + u] = FB.F.deleteField());
   try {
-    await FB.F.updateDoc(roomRef(), { ...drop, ...tx0, status:'play', gid:Math.random().toString(36).slice(2, 9), startAt:srvNow(), order, scores, strikes:{}, round:0, used:[],
+    await FB.F.updateDoc(roomRef(), { ...drop, ...tx0, status:'play', gid:Math.random().toString(36).slice(2, 9), startAt:srvNow(), order, scores, strikes:{}, round:0, used:[], gsd:[],
       phase:'spin', spinner:me.uid, phaseAt:srvNow(), names:[], alive:[], turn:null, turnAt:0, need:null, letter:null, rot:GR.rot || 0, last:null });
   } catch(e){ console.warn(e); toast(t('netErr')); }
 }
@@ -5878,7 +5885,7 @@ async function doSpin(){
       const round = (r.round || 0) + 1; let starter = alive[(round - 1) % alive.length];
       if (isTeam(r)){ const st = round % 2 ? 'a' : 'b', ms = alive.filter(u => teamOf(r, u) === st); if (ms.length) starter = ms[Math.floor((round - 1) / 2) % ms.length]; }
       tx.update(roomRef(), { phase:'turn', letter:pick, need:pick, dict:isMix(r.lang) ? mixPick(r.lang, pick) : r.lang, used:[...(r.used || []), pick], round, alive, startN:alive.length, turn:starter,
-        turnAt:srvNow() + 4700 + 3000, names:[], rot:target, phaseAt:srvNow() });
+        turnAt:srvNow() + 4700 + 3000, names:[], gsd:[...(r.gsd || []), ...(r.names || []).filter(n => n.s === 'ok' && n.k).map(n => n.k)].slice(-400), rot:target, phaseAt:srvNow() });
     });
   } catch(e){ console.warn('spin', e); }
 }
@@ -5887,19 +5894,22 @@ async function doSpin(){
 async function onlineSay(k, pretty, hint){
   const lag = SAY_LAG;
   const r0 = OL.room; if (!r0 || r0.phase !== 'turn' || r0.turn !== me.uid) return;
-  const { F, db } = FB;
+  const { F, db } = FB; let sayRes = null;
   try {
     await F.runTransaction(db, async tx => {
+      sayRes = null;
       const s = await tx.get(roomRef()); if (!s.exists()) return;
       const r = s.data(); if (r.phase !== 'turn' || r.turn !== me.uid || srvNow() < r.turnAt - 800) return;
-      const seen = new Set((r.names || []).filter(n => n.s === 'ok').map(n => headKey(n.k)));
-      const st = firstChar(k) !== r.need ? 'wrong' : !isKnown(k) ? 'unk' : seen.has(headKey(k)) ? 'rep' : 'ok';
+      const okK = [...(r.gsd || []), ...(r.names || []).filter(n => n.s === 'ok').map(n => n.k)];
+      const seen = new Set(okK.map(headKey)), seenT = new Set(okK.map(tailKey).filter(Boolean)), tl = tailKey(k);
+      const st = firstChar(k) !== r.need ? 'wrong' : !isKnown(k) ? 'unk' : (seen.has(headKey(k)) || (!!tl && seenT.has(tl))) ? 'rep' : 'ok';
       const fast = !hint && st === 'ok' && srvNow() - lag - r.turnAt <= FAST_MS, pv = hint ? 0 : ptsOf(r) + (fast ? 1 : 0);   // v200: 💡 ipucuyla verilen isim puan getirmez
       const names = [...(r.names || []), { k, t:pretty, by:me.uid, s:st, need:r.need, ...(st === 'ok' ? { p:pv } : {}), ...(fast ? { fast:1 } : {}), ...(hint ? { hint:1 } : {}) }].slice(-80);
-      const upd = { names };
+      const upd = { names }; sayRes = { st, fast, hint:!!hint, g:'on:' + OL.code + ':' + r.gid + '|' + me.uid };
       if (st === 'ok'){ upd['scores.' + me.uid] = F.increment(pv); upd.need = lastLetter(k); upd.turn = tNext(r, r.alive, me.uid); upd.turnAt = srvNow(); }
       tx.update(roomRef(), upd);
     });
+    if (sayRes) try { strkHit(sayRes.g, sayRes.hint ? 'hint' : sayRes.st !== 'ok' ? 'bad' : sayRes.fast ? 'fast' : 'ok', ''); } catch(_){}
   } catch(e){ console.warn('say', e); }
 }
 
@@ -6165,7 +6175,7 @@ function showEndBox(){
   if (a) a.onclick = () => { m.remove(); playAgain(); }; if (sh) sh.onclick = () => shareResult(GR.endR);
 }
 async function playAgain(){
-  try { await FB.F.updateDoc(roomRef(), { status:'wait', phase:FB.F.deleteField(), names:[], alive:[], turn:null, used:[], round:0, last:null, muted:{}, tb:{ a:0, b:0 }, hostSeen:Date.now() }); } catch(e){ toast(t('netErr')); }
+  try { await FB.F.updateDoc(roomRef(), { status:'wait', phase:FB.F.deleteField(), names:[], gsd:[], alive:[], turn:null, used:[], round:0, last:null, muted:{}, tb:{ a:0, b:0 }, hostSeen:Date.now() }); } catch(e){ toast(t('netErr')); }
 }
 async function shareResult(r){
   const rank = Object.entries(r.scores || {}).sort((a, b) => b[1] - a[1]);
@@ -6232,6 +6242,14 @@ async function pushInit(){
   if (me && FB && FB.M && 'Notification' in window && Notification.permission === 'granted' && !(await pushSupported())) plog('⚠️ bu tarayıcı arka plan bildirimini desteklemiyor');
   if (me && FB && FB.M && (await pushSupported()) && me && Notification.permission === 'granted' && !pushOK) pushToken();
 }
+/* v223: mesaj bildirimleri kendiliğinden açılsın — girişten sonra ekrana ilk dokunuşta izin sorulur (tarayıcı izni sadece dokunuşla sorabiliyor) */
+let pushAsked = false;
+document.addEventListener('click', () => {
+  if (pushAsked || !me || !profile || !('Notification' in window) || Notification.permission !== 'default') return;
+  try { if (localStorage.getItem('iz-pushAsk') === '1') { pushAsked = true; return; } } catch(_){}
+  pushAsked = true; try { localStorage.setItem('iz-pushAsk', '1'); } catch(_){}
+  Notification.requestPermission().then(async p => { if (p === 'granted'){ try { if (await pushSupported()) await pushToken(); } catch(_){} toast(ot('pushOn')); } pushInit(); }).catch(() => {});
+}, true);
 $('pushBtn').onclick = async () => {
   if (!('Notification' in window)){ toast(ot('pushNo')); return; }
   let p = Notification.permission;
@@ -6420,6 +6438,7 @@ document.addEventListener('click', e => {
   const inp = $(b.closest('.emo').dataset.for); if (!inp) return;
   const p = inp.selectionStart ?? inp.value.length; inp.value = inp.value.slice(0, p) + b.dataset.emo + inp.value.slice(inp.selectionEnd ?? p);
   inp.focus(); try { inp.setSelectionRange(p + b.dataset.emo.length, p + b.dataset.emo.length); } catch(_){}
+  try { inp.dispatchEvent(new Event('input', { bubbles:true })); } catch(_){}   // v223: emoji eklenince mikrofon → gönder düğmesine dönsün
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest('.composer'); if (!f) return; e.preventDefault();
@@ -7331,11 +7350,15 @@ kbInit(); setInterval(kbSync, 500);
    Yazı satırının sağındaki lamba → küçük menü:
    🔤 Harf ver  — her turda 1: uygun bir ismin uzunluğunu ve harflerinin ~%45'ini gösterir (A _ M _ T); desene dokununca baştaki harfler satıra geçer.
    💡 İsmi ver — her oyunda 1: doğru ismi senin yerine gönderir; puan getirmez, elenmekten kurtarır, listede 💡 ile görünür. */
-var HINT = { offG:1, full:{}, let:{}, pat:null, cache:{} };
+var HINT = { offG:1, full:{}, let:{}, pat:null, cache:{}, bF:{}, bL:{}, st:{} };
 const HX = {
   tr:{ title:'İpucu', letT:'🔤 Harf ver', letS:'Her turda 1 kez. İsmin uzunluğunu ve harflerinin yarıya yakınını gösterir.', fullT:'💡 İsmi ver', fullS:'Her oyunda 1 kez. Doğru ismi senin yerine yazar. Puan kazandırmaz, elenmekten kurtarır.',
+       bon:'🎁 5 kez üst üste hızlı cevap = +1 İsmi ver · 10 kez üst üste hatasız = +1 Harf ver',
+       rF:x => `🎁 ${x}5 hızlı cevap üst üste! +1 İsmi ver hakkı`, rL:x => `🎁 ${x}10 hatasız cevap! +1 Harf ver hakkı`,
        used:'Kullanıldı', wait:'Sıra sende olunca kullanabilirsin', none:'Bu harfle verilecek isim kalmadı', tap:'Dokun: baştaki harfler satıra geçsin' },
   az:{ title:'İpucu', letT:'🔤 Hərf ver', letS:'Hər turda 1 dəfə. Adın uzunluğunu və hərflərinin yarıya yaxınını göstərir.', fullT:'💡 Adı ver', fullS:'Hər oyunda 1 dəfə. Düzgün adı sənin yerinə yazır. Xal qazandırmır, elenməkdən qurtarır.',
+       bon:'🎁 5 dəfə ardıcıl sürətli cavab = +1 Adı ver · 10 dəfə ardıcıl səhvsiz = +1 Hərf ver',
+       rF:x => `🎁 ${x}5 sürətli cavab ardıcıl! +1 Adı ver haqqı`, rL:x => `🎁 ${x}10 səhvsiz cavab! +1 Hərf ver haqqı`,
        used:'İstifadə olunub', wait:'Növbə səndə olanda istifadə edə bilərsən', none:'Bu hərflə veriləcək ad qalmayıb', tap:'Toxun: baştakı hərflər sətrə keçsin' }
 };
 const hx = k => (HX[settings.ui === 'az' ? 'az' : 'tr'] || HX.tr)[k];
@@ -7369,34 +7392,38 @@ function hintEls(){ const f = ONL ? $('ogType') : $('form'); return f ? { btn:f.
 function hintSync(){
   const { btn, pat } = hintEls(); if (!btn) return;
   const c = hintCtx(), on = !!(c && c.active);
-  const n = c ? (!HINT.let[hintLetK(c)] ? 1 : 0) + (!HINT.full[hintFullK(c)] ? 1 : 0) : 0;
+  const n = c ? (!HINT.let[hintLetK(c)] ? 1 : 0) + (!HINT.full[hintFullK(c)] ? 1 : 0) + (HINT.bL[hintFullK(c)] || 0) + (HINT.bF[hintFullK(c)] || 0) : 0;
   btn.classList.toggle('off', !on || !n); const b = btn.querySelector('.hb-n'), bt = n ? String(n) : ''; if (b.textContent !== bt) b.textContent = bt;
   const P0 = HINT.pat, showP = !!(P0 && c && c.turnKey === P0.key && on);
   if (pat){ if (showP){ const h = P0.pat.map(ch => `<span class="hp-c">${escH(ch)}</span>`).join(''); if (pat._h !== h){ pat._h = h; pat.innerHTML = h; pat.title = hx('tap'); } }
     if (pat.hidden === showP) pat.hidden = !showP;
     const { inp } = hintEls(), pr = showP ? (pat.offsetWidth + 100) + 'px' : ''; if (inp && inp.style.paddingRight !== pr) inp.style.setProperty('padding-right', pr, pr ? 'important' : ''); }
   if (!on) hintMenuClose();
+  try { admSug(c, on); } catch(_){}
 }
 function hintMenuClose(){ const m = $('hintMenu'); if (m) m.remove(); }
 function hintMenu(btn){
   if ($('hintMenu')){ hintMenuClose(); return; }
   const c = hintCtx(); if (!c || !c.active){ toast(hx('wait')); return; }
-  const lu = !!HINT.let[hintLetK(c)], fu = !!HINT.full[hintFullK(c)];
-  const it = (id, T, S, u) => `<button class="hm-it" id="${id}"${u ? ' disabled' : ''}><b>${escH(T)}</b><small>${escH(u ? hx('used') + ' · ' + S : S)}</small></button>`;
-  document.body.insertAdjacentHTML('beforeend', `<div class="hint-menu" id="hintMenu" role="menu"><div class="hm-h">💡 ${escH(hx('title'))}</div>${it('hmLet', hx('letT'), hx('letS'), lu)}${it('hmFull', hx('fullT'), hx('fullS'), fu)}</div>`);
+  const bl = HINT.bL[hintFullK(c)] || 0, bf = HINT.bF[hintFullK(c)] || 0, lu = !!HINT.let[hintLetK(c)] && !bl, fu = !!HINT.full[hintFullK(c)] && !bf;
+  const it = (id, T, S, u, b) => `<button class="hm-it" id="${id}"${u ? ' disabled' : ''}><b>${escH(T)}${b ? ` <span class="hm-bn">🎁 +${b}</span>` : ''}</b><small>${escH(u ? hx('used') + ' · ' + S : S)}</small></button>`;
+  document.body.insertAdjacentHTML('beforeend', `<div class="hint-menu" id="hintMenu" role="menu"><div class="hm-h">💡 ${escH(hx('title'))}</div>${it('hmLet', hx('letT'), hx('letS'), lu, bl)}${it('hmFull', hx('fullT'), hx('fullS'), fu, bf)}<div class="hm-ft">${hx('bon').split(' · ').map(escH).join('<br>')}</div></div>`);
   const m = $('hintMenu'), r = btn.getBoundingClientRect();
   m.style.right = Math.max(8, innerWidth - r.right) + 'px'; m.style.bottom = (innerHeight - r.top + 8) + 'px';
   $('hmLet').onclick = () => hintLetter(); $('hmFull').onclick = () => hintFull();
 }
 function hintLetter(){
-  hintMenuClose(); const c = hintCtx(); if (!c || !c.active || HINT.let[hintLetK(c)]) return;
+  hintMenuClose(); const c = hintCtx(); if (!c || !c.active) return; const fk = hintFullK(c);
+  if (HINT.let[hintLetK(c)] && !(HINT.bL[fk] > 0)) return;
+  if (HINT.pat && HINT.pat.key === c.turnKey) return;   // bu sırada zaten harf ipucu açık
   const w = hintPick(c.need); if (!w){ toast(hx('none')); return; }
-  HINT.let[hintLetK(c)] = 1; HINT.pat = { key:c.turnKey, word:w, pat:hintMakePat(w) }; sfx('pop'); hintSync();
+  if (HINT.let[hintLetK(c)]) HINT.bL[fk]--; else HINT.let[hintLetK(c)] = 1; HINT.pat = { key:c.turnKey, word:w, pat:hintMakePat(w) }; sfx('pop'); hintSync();
 }
 function hintFull(){
-  hintMenuClose(); const c = hintCtx(); if (!c || !c.active || HINT.full[hintFullK(c)]) return;
+  hintMenuClose(); const c = hintCtx(); if (!c || !c.active) return; const fk = hintFullK(c);
+  if (HINT.full[fk] && !(HINT.bF[fk] > 0)) return;
   const w = (HINT.pat && HINT.pat.key === c.turnKey && HINT.pat.word) || hintPick(c.need); if (!w){ toast(hx('none')); return; }   // aynı turda harf ipucu alındıysa o isim verilir
-  HINT.full[hintFullK(c)] = 1; HINT.pat = null; const { inp } = hintEls(); if (inp) inp.value = '';
+  if (HINT.full[fk]) HINT.bF[fk]--; else HINT.full[fk] = 1; HINT.pat = null; const { inp } = hintEls(); if (inp) inp.value = '';
   addName([w], true); hintSync();
 }
 function hintFillPrefix(){
@@ -7415,6 +7442,38 @@ document.addEventListener('click', e => {
 /* Lamba basılınca yazı satırının imleci kaybolmasın (klavyedeki gibi) */
 document.addEventListener('pointerdown', e => { if (e.target.closest('[data-hint], .hint-pat, #hintMenu')) e.preventDefault(); }, true);
 setInterval(hintSync, 400);
+/* v222: seri ödülleri — 5 kez üst üste hızlı cevap → +1 İsmi ver, 10 kez üst üste hatasız → +1 Harf ver (her 5/10'da bir; hata seriyi sıfırlar) */
+function strkHit(gw, kind, who){
+  const S = HINT.st[gw] || (HINT.st[gw] = { f:0, c:0 });
+  if (kind === 'bad'){ S.f = 0; S.c = 0; return; }
+  if (kind === 'hint'){ S.f = 0; return; }
+  S.c++; S.f = kind === 'fast' ? S.f + 1 : 0;
+  const pre = who ? who + ': ' : '';
+  if (S.f >= 5){ S.f = 0; HINT.bF[gw] = (HINT.bF[gw] || 0) + 1; setTimeout(() => { toast(hx('rF')(pre)); try { sfx('stage'); } catch(_){} }, 900); }
+  if (S.c >= 10){ S.c = 0; HINT.bL[gw] = (HINT.bL[gw] || 0) + 1; setTimeout(() => { toast(hx('rL')(pre)); try { sfx('stage'); } catch(_){} }, 2600); }
+  hintSync();
+}
+/* Online: süre dolup elenince seri sıfırlanır */
+const STRK_OUT = new Set();
+setInterval(() => { try { if (!ONL || !me) return; const r = OL.room; if (!r || r.status !== 'play') return;
+  (r.names || []).forEach((n, i) => { if (n.s === 'out' && n.by === me.uid){ const k = r.gid + ':' + r.round + ':' + i; if (!STRK_OUT.has(k)){ STRK_OUT.add(k); strkHit('on:' + OL.code + ':' + r.gid + '|' + me.uid, 'bad'); } } }); } catch(_){} }, 700);
+/* v222: yalnız yöneticiye, yalnız online — sıra sendeyken yazı satırında soluk bir isim önerisi; satıra iki kez dokununca yazılır */
+var ADMS = { key:null, w:null, inp:null, ph0:'' };
+function admSug(c, on){
+  const { inp } = hintEls(); if (!inp) return;
+  if (ONL && isAdminUser && on && c && c.need){
+    if (!ADMS.inp){ ADMS.inp = inp; ADMS.ph0 = inp.placeholder || ''; }
+    if (ADMS.key !== c.turnKey || (ADMS.w && saidKeys().has(ADMS.w))){ ADMS.key = c.turnKey; ADMS.w = hintPick(c.need); }
+    const ph = ADMS.w ? cap(ADMS.w, lang) : ADMS.ph0; if (inp.placeholder !== ph) inp.placeholder = ph;
+  } else if (ADMS.inp){ ADMS.inp.placeholder = ADMS.ph0; ADMS.inp = null; ADMS.key = null; ADMS.w = null; }
+}
+let admTapAt = 0;
+document.addEventListener('pointerdown', e => {
+  if (!ONL || !isAdminUser || !ADMS.w) return; const { inp } = hintEls(); if (!inp || e.target !== inp) return;
+  const now = Date.now(); if (now - admTapAt < 380 && !inp.value.trim()){ admTapAt = 0; const v = cap(ADMS.w, lang);
+    try { kbPut(inp, v, [...v].length); } catch(_){ inp.value = v; } try { inp.dispatchEvent(new Event('input', { bubbles:true })); } catch(_){} try { kbFocus(inp); } catch(_){} return; }
+  admTapAt = now;
+}, true);
 </script>
 
 <script>
