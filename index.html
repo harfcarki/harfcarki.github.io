@@ -3871,7 +3871,7 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '223';   // her teslimde sw.js ile birlikte artırılır
+const APP_V = '224';   // her teslimde sw.js ile birlikte artırılır
 try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
 </script>
 <script>
@@ -3978,6 +3978,9 @@ window.statPush = async (said, unk, game, l) => {
 };
 
 /* --- Oyuncu isim önerisi --- */
+/* v224: online listede de "Öner" düğmesi (listede olmayan isim yöneticinin Öneriler bölümüne gider) */
+document.addEventListener('click', e => { const b = e.target.closest('#ogSaid .sug[data-os]'); if (!b || b.disabled || !window.suggestName) return; e.preventDefault();
+  const r = OL.room, n = r && (r.names || [])[+b.dataset.os]; if (!n || !n.k) return; window.suggestName({ key:n.k, text:n.t || n.k }, lang).then(() => { try { renderGame(); } catch(_){} }); setTimeout(() => { try { renderGame(); } catch(_){} }, 50); }, true);
 window.suggestName = async (n, l) => {
   if (!n) return;
   if (!FB || !me || !profile){ toast(t('sugNeedLogin')); return; }
@@ -6108,7 +6111,7 @@ function renderGame(){
   renderSaid('ogSaid', names.map((n, i) => n.s === 'out'
       ? { id:i, k:'out', name:escH(ot(n.why === 'left' ? 'outLeft' : n.why === 'quit' ? 'outQuit' : n.why === 'kick' ? 'outKick' : n.why === 'conn' ? 'outConn' : 'outTime', n.nm || pname2(r, n.by))) }
       : { id:i, f:n.s === 'ok' ? headKey(n.k) : '', k:n.s, name:(n.hint ? '💡 ' : '') + (n.s === 'ok' && n.k ? nameHtml({ text:n.t, key:n.k }) : escH(n.t)), by:'@' + escH(pname2(r, n.by)), pts:n.s === 'ok' && !n.hint ? (n.p || 1) : 0,
-          tag:n.s === 'wrong' ? escH(t('wrong', n.need)) : n.s === 'rep' ? escH(t('rep')) : n.s === 'unk' ? escH(t('unk')) : '' }).reverse(), names.filter(n => n.s === 'ok').length);
+          tag:n.s === 'wrong' ? escH(t('wrong', n.need)) : n.s === 'rep' ? escH(t('rep')) : n.s === 'unk' ? escH(t('unk')) + (n.k ? ((sg => ` <button class="sug" data-os="${i}"${sugSent.has(sg) ? ' disabled' : ''}>${sugSent.has(sg) ? escH(t('sugSent')) : '💡 ' + escH(t('sugBtn'))}</button>`)(lang + ':' + n.k)) : '') : '' }).reverse(), names.filter(n => n.s === 'ok').length);
   if (ogLNew){ const ol = $('ogList'); ol.parentElement.scrollTop = ol.parentElement.scrollHeight; }
   // Eylem ve durum
   let st = '', acts = '';
