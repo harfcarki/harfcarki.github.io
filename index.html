@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script>/* Tema ilk kareden önce belli olsun: açılışta açık renk parlaması olmasın */
+try { var _t = (JSON.parse(localStorage.getItem('iz-settings') || '{}') || {}).theme || 'auto'; document.documentElement.dataset.theme = _t === 'dark' || (_t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch (_) {}</script>
+<script>if (window.HCApp) document.write('<script src="yerel-durum.js"><\/script><script src="yerel.js"><\/script>');</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Harf Çarkı</title>
@@ -325,6 +328,25 @@
   .forgot{color:var(--accent);align-self:center}
   .amsg{font-size:13.5px;text-align:center;min-height:18px;color:var(--red)}
   .amsg.ok{color:var(--accent)}
+  .acilis{position:fixed;inset:0;z-index:99999;background:var(--bg);display:grid;place-items:center;transition:opacity .25s ease}
+  .acilis.git{opacity:0;pointer-events:none}
+  .acilis img{width:112px;height:112px;border-radius:28px;box-shadow:0 8px 22px rgba(0,0,0,.16);display:block}
+  .acilis .ac-l{position:relative;width:112px;height:112px}
+  .acilis .ac-l svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+  /* Çark bir tur döner, ibre titrer: ayrı katmanlar, oyun yüklenirken de takılmaz */
+  .acilis .ac-c{transform-origin:50% 53%;animation:acTur 1.15s cubic-bezier(.22,.7,.2,1) both}
+  .acilis .ac-i{transform-origin:50% 5%;animation:acIbre .95s ease-out both}
+  .acilis span{animation:acYazi .45s ease-out .15s both}
+  @keyframes acTur{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  @keyframes acIbre{0%,25%,50%,75%,100%{transform:rotate(0)}12.5%{transform:rotate(-9deg)}37.5%{transform:rotate(-8deg)}62.5%{transform:rotate(-6deg)}87.5%{transform:rotate(-4deg)}}
+  @keyframes acYazi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .acilis span{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;justify-content:center;color:#000}
+  .acilis span svg{width:120px;height:auto;display:block}
+  :root[data-theme="dark"] .acilis span{color:#C9D1E2}
+  .cons{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;margin:0 0 14px;cursor:pointer}
+  .cons input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--accent)}
+  .cons a{color:var(--accent);font-weight:700}
+  .cons.eksik{color:var(--red)}
   .privacy{font-size:12px;color:var(--muted);line-height:1.5;text-align:center}
   .uname-in{display:flex;align-items:center;border:1px solid var(--line);border-radius:11px;background:var(--bg);padding-left:14px}
   .uname-in span{font-weight:700;color:var(--muted)}
@@ -485,7 +507,7 @@
   .tut-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .tut-top .seg{flex:1;max-width:280px}
   .tut-skip{border:none;background:none;color:var(--muted);font:inherit;font-weight:600;font-size:14px;cursor:pointer;padding:8px}
-  .tut-slide{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:10px 6px;overflow-y:auto}
+  .tut-slide{flex:1;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:14px;padding:max(10px, calc((100dvh - 640px) * .55)) 6px 10px;overflow-y:auto}
   .tut-ico{width:120px;height:120px;border-radius:34px;display:grid;place-items:center;font-size:58px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.08)}
   .tut-slide h2{font-size:23px;font-weight:800;letter-spacing:-.3px}
   .tut-slide p{font-size:16px;line-height:1.55;color:var(--muted);max-width:380px}
@@ -622,8 +644,8 @@
   .dup-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--red-bg);margin:8px 0} .dup-bar .grow{flex:1 1 100%} .dup-bar small{display:block;font-size:12px;color:var(--muted);margin-top:2px} .dup-bar b{color:var(--red)} .dup-bar .abtn{flex:none}
   .chipn.dup{border:2px solid var(--red)!important;color:var(--red);background:var(--red-bg)} .chipn.dup.keep{border-color:#22a862!important;color:#22a862;background:rgba(34,168,98,.1)}
   /* Bağlantı kapsülü */
-  .net-pill{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));z-index:95;transform:translate(-50%,-140%);display:flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform .35s cubic-bezier(.2,1.2,.4,1),background .3s;pointer-events:none;white-space:nowrap;max-width:92vw}
-  .net-pill.show{transform:translate(-50%,0)}
+  .net-pill{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));z-index:95;transform:translate(-50%,-140%);display:flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);visibility:hidden;transition:transform .35s cubic-bezier(.2,1.2,.4,1),background .3s,visibility 0s .35s;pointer-events:none;white-space:nowrap;max-width:92vw}
+  .net-pill.show{transform:translate(-50%,0);visibility:visible;transition-delay:0s}
   .net-pill i{width:8px;height:8px;border-radius:50%;background:#fff;flex:none}
   .net-pill.k-down{background:#d64541} .net-pill.k-retry{background:#e8a317;color:#3a2500} .net-pill.k-retry i{background:#3a2500;animation:netBlink .8s ease-in-out infinite}
   .net-pill.k-ok{background:#22a862} .net-pill.k-weak{background:#e8590c} .net-pill.k-weak i{animation:netBlink 1.2s ease-in-out infinite}
@@ -1338,7 +1360,7 @@
   .mdock > *{pointer-events:auto;width:100%;max-width:620px;box-sizing:border-box}
   .mbar{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px 0 14px;border-radius:999px;font:inherit;text-align:left;cursor:pointer;color:var(--ink);
     background:color-mix(in srgb, var(--card) 86%, transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.35)}
-  .mbar .mic{font-size:18px;flex:none}
+  .mbar .mbal{width:24px;height:24px;flex:none;color:var(--accent)} .mbar .mbal svg{display:block;width:24px;height:24px}
   .mbar .mtx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25}
   .mbar .mtg{font-size:9.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
   .mbar .mtg:empty{display:none}
@@ -1371,8 +1393,12 @@
   .mpanel .emo{display:none;padding:0 12px} .mpanel.emo-on .emo{display:flex}
   .mpanel .composer{padding:6px 12px 12px;margin:0}
   /* Sayfa içeriği çubuğun altında kalmasın */
-  body.has-dock .s-body{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
-  body.has-dock .home-in{padding-bottom:84px}
+  /* Satırın yeri hep ayrılı durur (girişliyken); satır gelip giderken sayfa kaymaz. Satırın hiç çıkmadığı sayfalarda yer ayrılmaz */
+  body.dock-yer .sheet:not(#msgPage):not(#chatPage):not(#authPage):not(#unamePage) .s-body{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+  body.dock-yer #roomPage.playing .s-body{padding-bottom:max(14px, env(safe-area-inset-bottom))!important}
+  body.dock-yer .home-in{padding-bottom:84px}
+  .mdock:not([hidden]) .mbar{animation:dockGel .18s ease-out}
+  @keyframes dockGel{from{opacity:0}}
   /* Ana sayfadaki ayarlar/zil düğmeleri her zaman üstte (animasyonlu başlık üstüne binmesin) */
   .home-set,.home-bell{z-index:6}
   /* Oyun ekranındaki boş liste kartı hiç görünmesin (yalnız duyulan yazı varken) */
@@ -1845,13 +1871,17 @@
   html.sheet-on .home::before,html.sheet-on .home::after,html.sheet-on .hero-logo::before,html.sheet-on .hero-logo .logo,
   body.playing .home::before,body.playing .home::after,body.playing .hero-logo::before{animation-play-state:paused!important}
   .sheet .s-sec{content-visibility:auto;contain-intrinsic-size:auto 220px}
+  .sheet .s-sec:nth-of-type(-n+4){content-visibility:visible}
   .nm-wrap{content-visibility:auto;contain-intrinsic-size:auto 600px}
   /* ===== Telefon: giriş ekranı tek sayfaya sığsın (kaydırma olmasın) ===== */
   .home-in > #dayBox:empty,.home-in > #annBox:empty,.home-in > #instBox:empty{display:none}
   @media (max-width: 599px){
     .home{padding:10px 16px 12px}
     .home-in{gap:10px;padding-bottom:16px;box-sizing:border-box;justify-content:center}
-    body.has-dock .home-in{padding-bottom:70px}
+    body.dock-yer .home-in{padding-bottom:70px}
+    /* Üst kısım sabit durur: bir kart açılıp kapanınca başlık ve düğmeler zıplamaz */
+    .home-in{--boy:600px;justify-content:flex-start;padding-top:max(0px, calc((100dvh - var(--boy)) / 2))}
+    body.admin .home-in{--boy:666px}
     .hero{padding-top:6px}
     .hero-logo .logo{width:62px;height:62px;border-radius:19px;margin-bottom:8px}
     .hero-logo::before{inset:-8px;border-radius:26px}
@@ -1933,7 +1963,8 @@
   .arow .grow:has(> .adm-b) > .adm-b{margin-block:-3px!important}
   .up-t .adm-b:has(.adm-tx){margin-block:-2px!important}
   .av:has(> .adm-b.on-av){position:relative;overflow:visible}
-  .av > img{border-radius:inherit}   /* v225: rozetli avatarda (taşma açık) fotoğraf yine yuvarlak kalsın — tablette kare görünüyordu */
+  .av > img{border-radius:inherit}
+  #updSec .seg{margin:6px 0 10px} #updSec .seg.dis{opacity:.45;pointer-events:none} #updSec .upd-row{display:flex;gap:8px;align-items:center} #updSec #updGo{margin-top:8px;width:100%;background:var(--accent);color:#fff;border-color:transparent} #updSec #updGo[hidden]{display:none!important} #updSec .s-note:empty{display:none} #updSec .s-note{margin-top:8px;font-weight:700}   /* v225: rozetli avatarda (taşma açık) fotoğraf yine yuvarlak kalsın — tablette kare görünüyordu */
   .av > .adm-b.on-av{position:absolute;top:-2px;right:-4px;margin:0!important;font-size:12px!important;line-height:0;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
   .av > .adm-b.on-av svg{width:17px!important;height:17px!important;min-width:0!important;min-height:0!important}
   .arow .grow > b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
@@ -2259,6 +2290,9 @@ form.og-type .snd-btn:disabled{opacity:.35;filter:grayscale(.8);box-shadow:none;
 </style>
 </head>
 <body>
+<!-- v227: açılış ekranı; altta yayıncı yazısı (öbür Antispectra uygulamalarıyla aynı). Oyun arkada yüklenir, bekletmez. -->
+<div class="acilis" id="acilis" aria-hidden="true"><div class="ac-l"><img src="logo2-192.png" alt=""><svg class="ac-c" viewBox="0 0 100 100"><mask id="acM"><circle cx="50" cy="53" r="39" fill="#fff"/><circle cx="50" cy="53" r="19.9" fill="#000"/></mask><g mask="url(#acM)"><path d="M50,53 L34.69,16.04 A40,40 0 0 1 65.31,16.04 Z" fill="#2f6f5e"/><path d="M50,53 L65.31,16.04 A40,40 0 0 1 86.96,37.69 Z" fill="#f0be3c"/><path d="M50,53 L86.96,37.69 A40,40 0 0 1 86.96,68.31 Z" fill="#4fae8f"/><path d="M50,53 L86.96,68.31 A40,40 0 0 1 65.31,89.96 Z" fill="#f6efe0"/><path d="M50,53 L65.31,89.96 A40,40 0 0 1 34.69,89.96 Z" fill="#2f6f5e"/><path d="M50,53 L34.69,89.96 A40,40 0 0 1 13.04,68.31 Z" fill="#f0be3c"/><path d="M50,53 L13.04,68.31 A40,40 0 0 1 13.04,37.69 Z" fill="#4fae8f"/><path d="M50,53 L13.04,37.69 A40,40 0 0 1 34.69,16.04 Z" fill="#f6efe0"/></g></svg><svg class="ac-i" viewBox="0 0 100 100"><path d="M50 17 L57.5 5 L42.5 5 Z" fill="#f0be3c" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></div><span><svg viewBox="0 52.8 1040.1 169.9" role="img" aria-label="Antispectra"><g transform="translate(-10.7692 40.5769) scale(1.346154)"><path d="M12 104 L26 104 L67 27.12 L60 14 Z M108 104 L94 104 L69.63 58.31 L76.63 45.19 Z" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><circle cx="60" cy="92" r="8" fill="currentColor"/></g><path d="M166.98 124.7V185.96H155.03V87.7H166.54L166.63 110.64H164.79Q168.83 97.81 177.49 92.09Q186.14 86.38 197.3 86.38Q207.32 86.38 214.84 90.56Q222.35 94.73 226.62 102.73Q230.88 110.73 230.88 122.42V185.96H219.01V123.3Q219.01 111.25 212.25 104.27Q205.48 97.28 194.14 97.28Q186.41 97.28 180.25 100.58Q174.1 103.87 170.54 110.07Q166.98 116.26 166.98 124.7ZM304.16 87.7V98.07H257.4V87.7ZM271.99 64.32H283.95V162.76Q283.95 170.05 287.2 173.48Q290.45 176.91 297.13 176.21Q298.36 176.21 300.16 175.9Q301.96 175.59 303.54 175.24L306.01 185.52Q304.07 186.14 301.74 186.49Q299.41 186.84 297.04 186.93Q285.26 187.72 278.63 181.35Q271.99 174.98 271.99 163.55ZM334.64 185.96V87.7H346.59V185.96ZM340.7 69.51Q337.1 69.51 334.55 67.05Q332 64.58 332 61.16Q332 57.64 334.55 55.22Q337.1 52.81 340.7 52.81Q344.31 52.81 346.86 55.22Q349.4 57.64 349.4 61.16Q349.4 64.58 346.86 67.05Q344.31 69.51 340.7 69.51ZM417.94 188.07Q408.27 188.07 400.8 185.13Q393.33 182.18 388.5 176.51Q383.66 170.84 381.9 162.58L393.33 159.86Q395.44 168.73 401.72 173.09Q408.01 177.44 417.76 177.44Q428.93 177.44 435.65 172.43Q442.37 167.42 442.37 159.95Q442.37 153.97 438.37 150.01Q434.38 146.06 426.38 144.13L410.38 140.26Q397.72 137.18 391.44 130.63Q385.16 124.09 385.16 114.15Q385.16 105.89 389.59 99.65Q394.03 93.41 401.81 89.9Q409.59 86.38 419.52 86.38Q428.84 86.38 435.52 89.24Q442.2 92.09 446.55 97.28Q450.9 102.47 453.1 109.58L442.2 112.4Q439.91 105.63 434.59 101.19Q429.28 96.75 419.61 96.75Q409.85 96.75 403.53 101.41Q397.2 106.07 397.2 113.45Q397.2 119.69 401.46 123.65Q405.72 127.6 414.78 129.8L429.8 133.4Q442.29 136.48 448.48 142.98Q454.68 149.49 454.68 159.24Q454.68 167.68 450.02 174.18Q445.36 180.69 437.06 184.38Q428.75 188.07 417.94 188.07ZM489.55 222.7V87.7H501.15V106.6H502.47Q504.4 102.11 508.05 97.46Q511.7 92.8 517.63 89.59Q523.56 86.38 532.62 86.38Q544.66 86.38 553.71 92.71Q562.76 99.04 567.86 110.46Q572.96 121.89 572.96 137.09Q572.96 152.39 567.91 163.86Q562.85 175.33 553.8 181.7Q544.75 188.07 532.62 188.07Q523.83 188.07 517.81 184.86Q511.79 181.65 508.14 176.91Q504.49 172.16 502.47 167.59H501.5V222.7ZM531.04 177.26Q540.7 177.26 547.34 171.9Q553.97 166.54 557.45 157.4Q560.92 148.26 560.92 137.01Q560.92 125.76 557.49 116.75Q554.06 107.74 547.38 102.47Q540.7 97.19 531.04 97.19Q521.54 97.19 514.91 102.29Q508.27 107.39 504.8 116.35Q501.33 125.32 501.33 137.01Q501.33 148.7 504.84 157.79Q508.36 166.89 515 172.07Q521.63 177.26 531.04 177.26ZM647.73 188.07Q633.94 188.07 623.87 181.61Q613.81 175.15 608.32 163.73Q602.82 152.3 602.82 137.45Q602.82 122.59 608.23 111.08Q613.63 99.57 623.34 92.97Q633.06 86.38 645.89 86.38Q653.97 86.38 661.45 89.33Q668.92 92.27 674.89 98.29Q680.87 104.31 684.3 113.54Q687.72 122.77 687.72 135.25V140.43H610.64V130.15H681.31L675.86 134.02Q675.86 123.47 672.26 115.12Q668.65 106.77 661.97 101.94Q655.29 97.1 645.89 97.1Q636.57 97.1 629.58 102.03Q622.6 106.95 618.69 115.03Q614.78 123.12 614.78 132.79V138.94Q614.78 150.45 618.82 159.11Q622.86 167.77 630.29 172.56Q637.71 177.35 647.82 177.35Q654.68 177.35 659.91 175.15Q665.14 172.95 668.7 169.31Q672.26 165.66 674.01 161.35L685.35 164.96Q683.07 171.11 678.01 176.38Q672.96 181.65 665.31 184.86Q657.67 188.07 647.73 188.07ZM760.57 187.81Q747.73 187.81 737.98 181.39Q728.22 174.98 722.69 163.55Q717.15 152.12 717.15 137.27Q717.15 122.15 722.69 110.68Q728.22 99.21 737.98 92.8Q747.73 86.38 760.57 86.38Q768.04 86.38 774.28 88.58Q780.52 90.78 785.35 94.42Q790.19 98.07 793.39 102.51Q796.6 106.95 798.1 111.43L786.76 114.95Q785.97 112.22 783.86 109.15Q781.75 106.07 778.45 103.34Q775.16 100.62 770.67 98.91Q766.19 97.19 760.57 97.19Q750.55 97.19 743.56 102.64Q736.57 108.09 732.88 117.14Q729.19 126.2 729.19 137.27Q729.19 148.17 732.88 157.22Q736.57 166.27 743.56 171.68Q750.55 177.08 760.57 177.08Q766.28 177.08 770.85 175.33Q775.42 173.57 778.8 170.8Q782.19 168.03 784.3 164.82Q786.41 161.62 787.2 158.8L798.45 162.32Q797.04 166.89 793.79 171.37Q790.54 175.85 785.62 179.59Q780.69 183.32 774.37 185.57Q768.04 187.81 760.57 187.81ZM866.1 87.7V98.07H819.35V87.7ZM833.94 64.32H845.89V162.76Q845.89 170.05 849.14 173.48Q852.39 176.91 859.07 176.21Q860.3 176.21 862.1 175.9Q863.91 175.59 865.49 175.24L867.95 185.52Q866.02 186.14 863.69 186.49Q861.36 186.84 858.98 186.93Q847.21 187.72 840.57 181.35Q833.94 174.98 833.94 163.55ZM896.58 185.96V87.7H908.18V102.99H909.06Q912.05 95.43 919.3 90.91Q926.55 86.38 935.78 86.38Q937.28 86.38 938.95 86.43Q940.62 86.47 941.85 86.56V98.51Q941.23 98.33 939.21 98.11Q937.19 97.9 934.81 97.9Q927.26 97.9 921.28 101.15Q915.3 104.4 911.92 110.02Q908.54 115.65 908.54 122.94V185.96ZM997.11 188.16Q988.14 188.16 980.81 184.73Q973.47 181.3 969.12 174.62Q964.77 167.94 964.77 158.45Q964.77 151.16 967.49 146.19Q970.21 141.23 975.31 138.02Q980.41 134.81 987.31 132.96Q994.21 131.12 1002.56 130.06Q1010.73 129.01 1016.45 128.26Q1022.16 127.51 1025.19 125.84Q1028.22 124.17 1028.22 120.48V118.2Q1028.22 111.61 1025.54 106.86Q1022.86 102.11 1017.72 99.57Q1012.58 97.02 1005.2 97.02Q998.25 97.02 992.98 99.17Q987.71 101.32 984.23 104.79Q980.76 108.27 979 112.4L967.58 108.53Q970.83 100.53 976.72 95.7Q982.61 90.86 989.99 88.62Q997.37 86.38 1004.93 86.38Q1010.73 86.38 1016.88 87.92Q1023.04 89.46 1028.31 93.11Q1033.58 96.75 1036.84 103.12Q1040.09 109.5 1040.09 119.25V185.96H1028.4V170.4H1027.52Q1025.41 174.89 1021.28 178.97Q1017.15 183.06 1011.13 185.61Q1005.11 188.16 997.11 188.16ZM998.87 177.52Q1007.83 177.52 1014.42 173.57Q1021.02 169.61 1024.62 162.93Q1028.22 156.25 1028.22 148.26V134.28Q1026.9 135.51 1023.92 136.48Q1020.93 137.45 1017.1 138.15Q1013.28 138.85 1009.41 139.38Q1005.55 139.91 1002.65 140.26Q994.47 141.23 988.63 143.42Q982.78 145.62 979.75 149.4Q976.72 153.18 976.72 158.98Q976.72 164.87 979.62 169Q982.52 173.13 987.53 175.33Q992.54 177.52 998.87 177.52Z" fill="currentColor"/></svg></span></div>
+<script>(function(){ var a = document.getElementById('acilis'), bit = function(){ if (!a) return; a.classList.add('git'); setTimeout(function(){ if (a) a.remove(); a = null; }, 260); }; setTimeout(bit, 1300); a.onclick = bit; })();</script>
 <div class="app">
   <section class="stage">
     <header class="top">
@@ -2360,6 +2394,7 @@ form.og-type .snd-btn:disabled{opacity:.35;filter:grayscale(.8);box-shadow:none;
     <div class="s-head"><div class="s-wrap s-headin"><button class="icon-btn" data-close="authPage" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><h2 data-i18n="signIn">Giriş yap</h2></div></div>
     <div class="s-body"><div class="s-wrap narrow">
       <p class="lead" data-i18n="authLead">Online oynamak için giriş yap ya da yeni hesap oluştur.</p>
+      <label class="cons" id="aConsL"><input type="checkbox" id="aCons"><span id="aConsT"></span></label>
       <button class="btn gbtn" id="gSign"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span data-i18n="withGoogle">Google ile devam et</span></button>
       <div class="or"><span data-i18n="or">veya e-posta ile</span></div>
       <div class="seg" id="authSeg"><button data-v="in" class="on" data-i18n="signIn">Giriş yap</button><button data-v="up" data-i18n="signUp">Hesap oluştur</button></div>
@@ -2490,6 +2525,14 @@ form.og-type .snd-btn:disabled{opacity:.35;filter:grayscale(.8);box-shadow:none;
         <input type="file" id="fbFile" accept="image/*" multiple hidden>
         <div id="fbMine"></div>
         <div class="row"><button class="btn ghost sm" id="fbAddImg">🖼 <span data-i18n="fbImg">Fotoğraf ekle</span></button><button class="btn mic sm" id="fbSend" data-i18n="fbSend">Gönder</button></div>
+      </section>
+      <section class="s-sec" id="updSec">
+        <h3 id="updH">🔄 Güncellemeler</h3>
+        <label class="tg"><span><b id="updAutoT">Otomatik güncelle</b><small id="updAutoS"></small></span><input type="checkbox" id="updAuto"><i></i></label>
+        <div class="seg" id="updNet"><button data-v="wifi">Yalnız Wi-Fi</button><button data-v="all">Wi-Fi + mobil veri</button></div>
+        <div class="upd-row"><button type="button" class="btn ghost sm" id="updChk">Güncellemeleri denetle</button></div>
+        <div class="s-note" id="updMsg"></div>
+        <button type="button" class="btn sm" id="updGo" hidden>⬇️ İndir ve kur</button>
       </section>
       <section class="s-sec">
         <h3 data-i18n="about">Hakkında</h3>
@@ -2952,6 +2995,7 @@ function t(k, ...a){ let v = (I18N[settings.ui]||I18N.tr)[k]; if (v === undefine
 function applyI18n(){
   document.documentElement.lang = settings.ui;
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  setTimeout(() => { try { consDraw(); } catch(_){} }, 0);
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   $('spinLabel').textContent = t(current ? 'newLetter' : 'spin');
   drawWheel(); renderList();
@@ -3872,8 +3916,8 @@ try { updateThemeBtn(); } catch(_){} resetPlayers(); try { applyI18n(); } catch(
 // Uygulama olarak kurulabilmesi için (Claude içinde çalışmaz, sorun değil)
 if ('serviceWorker' in navigator && !inClaude){ try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(_){} }
 /* Hangi sürüm açık: ayarların en altında görünür (güncelleme geldi mi kontrolü için) */
-const APP_V = '225';   // her teslimde sw.js ile birlikte artırılır
-try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + location.host; }).catch(() => {}); } catch(_){}
+const APP_V = '227';   // her teslimde sw.js ile birlikte artırılır
+try { caches.keys().then(k => { const v = k.map(x => (x.match(/^isim-zinciri-v(\d+)$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => b - a)[0]; const e = document.getElementById('appVer'); if (e) e.textContent = 'v' + APP_V + (v && String(v) !== APP_V ? ' (önbellek v' + v + ')' : '') + ' · ' + (window.YEREL ? 'uygulama ' + YEREL.durum.surum : location.host); }).catch(() => {}); } catch(_){}
 </script>
 <script>
 /* ===================== ONLINE: Firebase ile hesap ===================== */
@@ -3899,22 +3943,27 @@ async function fbInit(){
     const app = A.initializeApp(FB_CFG);
     const auth = U.getAuth(app); auth.languageCode = settings.ui;
     const db = F.getFirestore(app);
+    guardDocs(F);
     FB = { A, U, F, app, auth, db };
     U.getRedirectResult(auth).catch(e => authErr(e));
     namesReady = loadRemoteNames(); loadAnn();
     U.onAuthStateChanged(auth, async u => {
+      if (!u || (me && me.uid !== u.uid)) stopWatch();
       ACC_LOAD = true; me = u; profile = null; setAdmin(false);
       if (u){ await loadProfile(); if (ACC && ACC.uid === u.uid && ACC.admin) await checkAdmin(); else checkAdmin(); }
       ACC_LOAD = false; document.body.classList.toggle('admin', isAdminUser);
-      fbReady = true; loadPushCfg(); loadStaff(); watchAppCfg(); loadWords(); if (!u){ stopLobby(); pushOK = false; } renderAcct(); afterAuth(); watchMyFb(); if (u && profile && profile.username && !OL.subs.length) startLobby(); if (linkRoom) tryLinkJoin(); runNavWant(); pushInit();
+      fbReady = true; if (window.YEREL) uiToSw(); loadPushCfg(); loadStaff(); watchAppCfg(); loadWords(); if (!u){ stopLobby(); pushOK = false; } renderAcct(); afterAuth(); watchMyFb(); if (u && profile && profile.username && !OL.subs.length) startLobby(); if (linkRoom) tryLinkJoin(); runNavWant(); pushInit();
     });
   } catch(e){ console.warn('Firebase yüklenemedi', e); fbReady = false; renderAcct(); }
 }
 /* ---------- İsim listesi (admin) ---------- */
 let namesReady = Promise.resolve(), isAdminUser = false, syncT = null;
 /* Açılışta zıplama olmasın: son hesap görünümü hafızadan hemen çizilir, Firebase gelince sessizce güncellenir */
-let ACC_LOAD = true, ACC = null; try { ACC = JSON.parse(localStorage.getItem('iz-acct') || 'null'); } catch(_){}
-try { if (ACC){ if (ACC.admin) document.body.classList.add('admin'); const ac = document.getElementById('acctCard'); if (ac && ACC.html) ac.innerHTML = ACC.html; } } catch(_){}
+let ACC_LOAD = true, ACC = null; try { localStorage.removeItem('iz-acct'); ACC = JSON.parse(localStorage.getItem('iz-acct2') || 'null'); } catch(_){}
+/* Açılışta gösterilen hesap kartı: telefonda hazır HTML değil yalnız ad ve fotoğraf saklanır, kart her seferinde temiz üretilir */
+function accView(a){ const e = x => String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), ph = /^(https:\/\/[a-z0-9-]+\.googleusercontent\.com\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(a.photo || '') ? a.photo : '', nm = String(a.name || '?');
+  return `<span class="av-ed" data-phpick role="button" tabindex="0"><span class="av ">${ph ? `<img src="${e(ph)}" alt="" referrerpolicy="no-referrer">` : e(nm.charAt(0).toLocaleUpperCase('tr'))}</span><i class="cam">📷</i></span><span class="who who-big"><span class="nm-line"><b>@${e(nm)}</b></span></span>`; }
+try { if (ACC){ if (ACC.admin) document.body.classList.add('admin'); if (ACC.name) document.body.classList.add('dock-yer'); const ac = document.getElementById('acctCard'); if (ac && ACC.name) ac.innerHTML = accView(ACC); } } catch(_){}
 async function loadRemoteNames(){
   try {
     const s = await FB.F.getDoc(FB.F.doc(FB.db, 'config', 'names'));
@@ -3944,6 +3993,20 @@ async function pushNames(){
   } catch(e){ console.warn(e); $('nmSync').textContent = t('syncErr'); }
 }
 /* ===================== YÖNETİCİ PANELİ ===================== */
+/* Güvenlik kapısı: veritabanından gelen her kayıt buradan geçer. Başka oyuncunun yazdığı ad, puan, harf gibi alanlar
+   ekrana kod olarak basılamaz. Mesaj metni ('text') olduğu gibi kalır; o zaten ekrana basılırken escH/msgTxt ile temizlenir. */
+const cleanStr = v => /[<>"`]/.test(v) ? v.replace(/</g, '‹').replace(/>/g, '›').replace(/["`]/g, '”') : v;
+function cleanDoc(v, k, n = 0){
+  if (typeof v === 'string') return k === 'text' && n === 1 ? v : cleanStr(v);   // yalnız belgenin kendi mesaj metni; alt haritalardaki 'text' de temizlenir
+  if (!v || typeof v !== 'object' || n > 12) return v;
+  if (Array.isArray(v)) return v.map(x => cleanDoc(x, '', n + 1));
+  if (Object.getPrototypeOf(v) !== Object.prototype) return v;   // tarih gibi özel türler
+  const o = {}; for (const [a, x] of Object.entries(v)) if (a !== '__proto__' && !/[<>"`]/.test(a)) o[a] = cleanDoc(x, a, n + 1);
+  return o;
+}
+function guardDocs(F){ const P = F.DocumentSnapshot.prototype, od = P.data; P.data = function(...a){ return cleanDoc(od.apply(this, a)); };
+  let q = P, gd; while (q && !(gd = Object.getOwnPropertyDescriptor(q, 'id'))) q = Object.getPrototypeOf(q);
+  if (gd && gd.get) Object.defineProperty(P, 'id', { ...gd, get(){ return cleanStr(gd.get.call(this)); } }); }   // belge kimliğini de yazan kişi seçebilir
 const escH = x => String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const today = () => new Date().toLocaleDateString('sv');
 const FOREVER = new Date('9999-01-01T00:00:00Z');
@@ -3995,9 +4058,10 @@ window.suggestName = async (n, l) => {
 };
 
 /* --- Duyuru (herkes görür) --- */
-let annData = null;
+let annData = null; try { annData = JSON.parse(localStorage.getItem('iz-annD') || 'null'); if (annData && annData.ms) annData.updatedAt = { toMillis:() => annData.ms }; } catch(_){ annData = null; }
+setTimeout(() => { try { if (annData) renderAnn(); } catch(_){} }, 0);
 async function loadAnn(){
-  try { const s = await FB.F.getDoc(FB.F.doc(FB.db, 'config', 'announce')); annData = s.exists() ? s.data() : null; } catch(_){ annData = null; }
+  try { const s = await FB.F.getDoc(FB.F.doc(FB.db, 'config', 'announce')); annData = s.exists() ? s.data() : null; localStorage.setItem('iz-annD', JSON.stringify(annData ? { text:annData.text, on:annData.on, ms:annData.updatedAt && annData.updatedAt.toMillis ? annData.updatedAt.toMillis() : 0 } : null)); } catch(_){}
   renderAnn();
 }
 function annKey(){ return annData && annData.updatedAt && annData.updatedAt.toMillis ? String(annData.updatedAt.toMillis()) : ''; }
@@ -4065,7 +4129,7 @@ async function admSummary(){
 
 async function teamGamesBox(){
   const { F, db } = FB; let rows = [];
-  try { const sn = await F.getDocs(F.query(F.collection(db, 'teamGames'), F.orderBy('at', 'desc'), F.limit(15))); sn.forEach(d => rows.push({ id:d.id, ...d.data() })); } catch(e){ console.warn('tg', e); }
+  try { const sn = await F.getDocs(F.query(F.collection(db, 'teamGames'), F.orderBy('at', 'desc'), F.limit(15))); sn.forEach(d => rows.push({ ...d.data(), id:d.id })); } catch(e){ console.warn('tg', e); }
   if (!$('teamPlay')) return;
   const when = ms => new Date(ms).toLocaleString(LOC(), { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
   $('teamPlay').innerHTML = box('👥 Takım oyunları', rows.length ? rows.map(g => `<div class="tg-row"><div class="tg-top"><b>${g.win ? '🏆 ' + escH(g.win === 'a' ? g.na : g.nb) + ' kazandı' : '🤝 Berabere'}</b><small>${when(g.at)} · ⏱ ${fmtDur(g.dur)} · 🔄 ${g.rounds || 0} tur</small></div>
@@ -4075,7 +4139,7 @@ async function teamGamesBox(){
 }
 async function topPlayers(){
   const { F, db } = FB; let rows = [];
-  try { const sn = await F.getDocs(F.query(F.collection(db, 'users'), F.orderBy('stats.playMs', 'desc'), F.limit(15))); sn.forEach(d => rows.push({ id:d.id, ...d.data() })); } catch(e){ console.warn('top', e); }
+  try { const sn = await F.getDocs(F.query(F.collection(db, 'users'), F.orderBy('stats.playMs', 'desc'), F.limit(15))); sn.forEach(d => rows.push({ ...d.data(), id:d.id })); } catch(e){ console.warn('top', e); }
   if (!$('topPlay')) return;
   $('topPlay').innerHTML = box('⏱ En çok oynayanlar', rows.length ? rows.map((u, i) => { const st = u.stats || {};
     return `<div class="arow"><span class="num">${i + 1}</span><span class="grow"><b data-prof="${escH(u.id)}">@${escH(u.username || '?')}</b><small class="tp-s">🎮 ${st.games || 0} oyun · 🔄 ${st.rounds || 0} tur<br>🌐 online ${st.onGames || 0}${st.teamGames ? ` (👥 takım ${st.teamGames})` : ''} · 📱 tek telefon ${st.offGames || 0}</small></span><b class="num">${fmtDur(st.playMs)}</b></div>`; }).join('')
@@ -4113,7 +4177,7 @@ async function admSug(){
   if (admTab !== 'sug') return;
   const flag = l => (baseL(l) === 'az' ? '🇦🇿' : '🇹🇷') + ({ s:'🏙', u:'🌍', k:'🎲' }[kindOf(l)] || '');
   $('admBody').innerHTML = box('Oyunculardan gelen isim önerileri', sugGroups.length ? sugGroups.map((x,i) => {
-    const inList = NAMESET[x.lang].has(x.name);
+    const inList = !!NAMESET[x.lang] && NAMESET[x.lang].has(x.name);
     return `<div class="arow"><span>${flag(x.lang)}</span><span class="grow"><b>${escH(cap(x.name, x.lang))}</b><small>${x.ids.length} öneri · ${escH([...x.who].map(u => '@'+u).join(', '))}${inList?' · zaten listede':''}</small></span>
       <button class="abtn ok" data-ok="${i}">✓ Ekle</button><button class="abtn no" data-no="${i}">✕</button></div>`; }).join('') : '<p class="s-note">Yeni öneri yok. Oyuncular "Listede yok" çıkan isimlerin yanındaki 💡 Öner butonuyla buraya öneri gönderir.</p>');
   const done = async (i, add) => {
@@ -4141,10 +4205,10 @@ async function loadUsers(){
     snap = q ? await F.getDocs(F.query(F.collection(db, 'users'), F.where('unameLower', '>=', q), F.where('unameLower', '<=', q + ''), F.limit(25)))
              : await F.getDocs(F.query(F.collection(db, 'users'), F.orderBy('createdAt', 'desc'), F.limit(25)));
   } catch(e){ console.warn(e); $('uRes').innerHTML = `<p class="s-note">Kullanıcılar alınamadı.</p>`; return; }
-  const rows = []; snap.forEach(d => rows.push({ id:d.id, ...d.data() }));
+  const rows = []; snap.forEach(d => rows.push({ ...d.data(), id:d.id }));
   $('uRes').innerHTML = `<h3 class="s-note" style="margin-bottom:4px">${q ? 'Arama sonuçları' : 'Son katılanlar'}</h3>` + (rows.length ? rows.map(u => {
     const b = banEnd(u), self = u.id === me.uid, when = u.createdAt && u.createdAt.toDate ? u.createdAt.toDate().toLocaleDateString(LOC()) : '';
-    return `<div class="urow" data-u="${u.id}"><div class="top2">${avOf(u.username, u.photo)}
+    return `<div class="urow" data-u="${escH(u.id)}"><div class="top2">${avOf(u.username, u.photo)}
       <span class="grow"><b>@${escH(u.username)}</b>${b ? `<span class="ban">${banText(b) ? banText(b) + "'e kadar engelli" : 'Kalıcı engelli'}</span>` : ''}<small style="display:block;color:var(--muted);font-size:12px">${when ? 'Katıldı: ' + when : ''}${self ? ' · sen' : ''}</small><small style="display:block;color:var(--accent);font-size:12px;font-weight:700">🎮 ${(u.stats || {}).games || 0} oyun · 🔄 ${(u.stats || {}).rounds || 0} tur · ⏱ ${fmtDur((u.stats || {}).playMs || 0)}</small></span></div>
       ${self ? '' : `<div class="ubtns"><button class="abtn" data-act="ren">✏️ Adını değiştir</button>${u.photo && u.photo !== 'none' ? '<button class="abtn no" data-act="nophoto">🖼 Fotoğrafı kaldır</button>' : ''}<button class="abtn no" data-act="7">7 gün engelle</button><button class="abtn no" data-act="30">30 gün engelle</button><button class="abtn no" data-act="inf">Süresiz engelle</button>${b ? '<button class="abtn ok" data-act="unban">Engeli kaldır</button>' : ''}</div>`}</div>`; }).join('') : '<p class="s-note">Kullanıcı bulunamadı.</p>');
   $('uRes').querySelectorAll('[data-act]').forEach(btn => btn.onclick = () => userAct(rows.find(r => r.id === btn.closest('[data-u]').dataset.u), btn.dataset.act, btn));
@@ -4183,7 +4247,7 @@ async function userAct(u, act, btn){
 
 async function admAnn(){
   loading(); await loadAnn(); let past = [];
-  try { const sn = await FB.F.getDocs(FB.F.query(FB.F.collection(FB.db, 'announcements'), FB.F.orderBy('at', 'desc'), FB.F.limit(30))); past = sn.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => b.at - a.at); } catch(e){ console.warn(e); }
+  try { const sn = await FB.F.getDocs(FB.F.query(FB.F.collection(FB.db, 'announcements'), FB.F.orderBy('at', 'desc'), FB.F.limit(30))); past = sn.docs.map(d => ({ ...d.data(), id:d.id })).sort((a, b) => b.at - a.at); } catch(e){ console.warn(e); }
   if (admTab !== 'ann') return;
   const a = annData || {};
   $('admBody').innerHTML = box('📣 Herkese bildirim gönder', `<p class="s-note" style="margin-bottom:10px">Tüm kullanıcılara gider: uygulamayı açanlar ekranda görür, uygulaması kapalı olanlara telefon bildirimi gelir. Herkesin <b>🔔 Bildirimler</b> listesinde de kalır. "Yönetici" etiketiyle görünür.</p>
@@ -4223,7 +4287,7 @@ async function admAnn(){
 
 const OTX = {
   tr:{crNameL:'Oda adı', crNamePh:'Örn: Akşam turnuvası', crVisL:'Giriş', visOpen:'🌍 Herkese açık', visLock:'🔒 Şifreli', crPinPh:'4 haneli şifre', errName:'Odaya bir ad ver (en az 2 harf)', errPin:'Şifre 4 rakam olmalı', pinAskT:'🔒 Bu oda şifreli', pinAskS:'Oda sahibinin verdiği 4 haneli şifreyi yaz', pinBad:'Şifre yanlış, tekrar dene', pinShow:'Şifre', roomsT:'Odalar', frTag:'Arkadaşın', ok:'Tamam', srDevice:'Ses tanıma cihazın kendi sistemine geçti', stLoseR:'TURU KAYBETTİN', tWonMe:'Takımın turu kazandı!', gWonMe:'Oyunu kazandın!', gLostMe:'Oyunu kaybettin', tHint:'Diğer takıma geçmek için o takımdaki boş alana çift dokun.', nJoin:x=>`👋 @${x} odaya katıldı`, nJoinT:(x,t)=>`👋 @${x} ${t} takımına katıldı`, nMove:(x,t)=>`⇄ @${x} ${t} takımına geçti`, nQuitR:x=>`🚪 @${x} odadan ayrıldı`, nQuitG:x=>`🚪 @${x} oyunu terk etti`, nKick:x=>`⛔ @${x} odadan çıkarıldı`, goNear:'Yanına git', noRoomSpace:'Odada yer yok', goNearT:(x,t)=>`@${x} odasına, ${t} takımına katılıyorsun…`, hostB:'Oda başkanı', rcLock:x=>`Mesajların sadece ${x} takımına gider, rakip takım göremez.`, rcToL:'Kime:', rcPhTo:x=>`${x} takımına yaz…`, rcAllT:'Herkese', rcPhAll:'Herkese yaz (iki takım da görür)…', rcPhTeam:x=>`Takımına yaz (${x})…`, endClose:'Kapat', endSee:'Sonuçlar', tCrNote:'İki takım: 🏔️ Kafkas ve 🌲 Toros. Her takımda 2–4 kişi. Sıra takımlar arasında döner: Kafkas, Toros, Kafkas, Toros…', typeL:'Oda türü', typeS:'👤 Herkes tek', typeT:'👥 Takım modu', tnA:'Kafkas', tnB:'Toros', tJoin:'Bu takıma geç', tEmpty:'Boş yer', tNeed:'Her takımda en az 2 kişi olmalı', tFull:'Bu takım dolu (en fazla 4 kişi)', tWonR:x=>`🏆 ${x} turu kazandı`, tWonG:x=>`🏆 ${x} kazandı!`, tTie:'🤝 Berabere!', tName:'Takım adı', tMove:'Diğer takıma al', tRoomT:'👥 Takım', tWinS:(x,n)=>`${x} takımına +${n} puan`, tPts:'takım puanı', tVs:'karşı', srRetry:'Anlaşılamadı, tekrar söyle.', srToWeb:'Ses sunucusu yanıt vermedi, telefonun kendi ses tanımasına geçildi. Tekrar söyle.', fastT:'Hızlı cevap!', cbT:'Oyunu kapat?', cbP:'Oyun bitecek, puanlar ve söylenenler silinecek.', cbNo:'Hayır', cbYes:'Evet, kapat', giTrU:'Ülkeler', giAzU:'Ülkeler · AZ', giTrK:'Karışık', giAzK:'Karışık · AZ', modeU:'🌍 Ülkeler', modeK:'🎲 Karışık', cat_n:'👤 Bu tur: İsim', cat_s:'🏙 Bu tur: Şehir', cat_u:'🌍 Bu tur: Ülke', mixCat:c=>c, giTrS:'Türk şehirleri', giAzS:'Azeri şehirleri', modeL:'Oyun türü', modeN:'👤 İsimler', modeS:'🏙 Şehirler', liteT:'⚡ Hafif görünüm', liteS:'Zayıf telefonlarda kasmayı önler (süsler kapanır)', invPickT:'Davet et', invSelAll:'Hepsini seç', invSelGo:n=>`Seçilenleri davet et${n ? ' (' + n + ')' : ''}`, invSelDone:n=>`${n} kişiye davet gönderildi`, invNone:'Davet edilebilecek kimse yok', offSetT:'Oyun ayarları', offStart:'▶ Başla', offNewGame:'Oyun bitti, yeni oyun başlıyor', offSpin:'🎡 Sıra sende: çarkı çevir!', offSpinP:a=>`🎡 Sıra: <b>${a}</b> · çarkı çevir!`, msgTitleD:'Mesajlar', dockAll:'Tümü', dockEmpty:'Yeni mesaj yok', offChatT:'Genel mesajlaşma', offChatPh:'Herkese mesaj yaz…', offChatLogin:'Mesajları görmek için giriş yap', offTagG:'Genel', offTagF:'Arkadaşlar', offTagP:'Özel', offTurn:(a,x)=>`✍️ Sıra: <b>${a}</b> · <b>${x}</b> harfiyle isim söyle`, secShort:'sn', hereY:'Odada', hereN:'Odada değil', startAbsent:x=>`${x} şu an odada değil. Onlar olmadan başlatmak için tekrar ▶ Başlat'a bas.`, gameStartedPull:'🎮 Oyun başladı!', pttPrep:'Hazırlanıyor… bir an bekle', pttWait:'Yazıya çevriliyor…', micNet:'Ses tanıma için internet gerekiyor. İsmi yazarak da gönderebilirsin.', micBusy:'Mikrofon başka bir uygulama tarafından kullanılıyor. O uygulamayı kapatıp tekrar dene.', azSRFallback:'Bu telefonda Azerbaycanca ses tanıma yok; Türkçe tanıma ile devam ediliyor, isimler Azerbaycan listesine göre düzeltilecek.', instT:'Uygulamayı yükle', instS:'Ana ekrana tam ekran uygulama olarak ekle', instGo:'Yükle', instDone:'Uygulama yüklendi 🎉', instHowT:'Uygulamayı yükle', instHow:'1. Ana ekrandaki eski <b>Harf Çarkı</b> simgesine basılı tut ve <b>Kaldır</b> de.<br>2. Chrome’da sağ üstteki <b>⋮</b> menüsüne bas.<br>3. <b>Uygulamayı yükle</b> (ya da Ana ekrana ekle) seç.', oldT:'Uygulamanın yeni sürümünü yükle', oldP:'Eski kısayoldan açtın. Üstteki şerit ve X olmadan tam ekran açılması için yeni sürümü yükle.', netWeak:'İnternet bağlantısı zayıf', netGood:'Bağlantı düzeldi', netDown:'İnternet bağlantısı kesildi', netRetry:n=>`Yeniden bağlanıyor… (${n}. deneme)`, netUp:'İnternete yeniden bağlandı', outConn:x=>`📶 @${x} bağlantısı koptu, oyundan çıkarıldı`, connKickT:'Bağlantın koptu', connKickP:'İnternet bağlantın uzun süre (1,5 dakikadan fazla) kesik kaldığı için oyundan çıkarıldın. Bağlantın düzelince tekrar katılabilirsin.', admWarn:'Uyar', admDelMsgs:'Açık mesajlarını sil', admWarnPh:'Uyarı mesajını yaz…', admWarnSend:'Uyarıyı gönder', admWarned:x=>`@${x} uyarıldı`, admMsgsDeleted:n=>`${n} mesaj silindi`, wp1:'Lütfen küfürlü ve kırıcı mesaj yazma.', wp2:'Spam yapma, aynı mesajı tekrar tekrar gönderme.', wp3:'Diğer oyunculara saygılı ol.', wp4:'Uygunsuz profil fotoğrafı kullanma.', ntWarn:x=>`⚠️ Yönetici uyarısı: ${x} Tekrarı halinde hesabına kısıtlama uygulanabilir.`, ntRepDone:x=>`👍 @${x} hakkındaki şikayetin incelendi ve gereken işlem yapıldı. Teşekkürler!`, ntEvWin:x=>`🏆 Tebrikler! «${x}» etkinliğinin kazananı oldun!`, dHist:'Ceza geçmişi', dNoHist:'Hiç işlem yapılmamış.', mtT:'Bakımdayız 🔧', mtP:'Uygulamayı daha iyi hale getiriyoruz. Kısa süre sonra geri döneceğiz!', mtLocal:'Bu sırada tek telefonda oyna', evTitle:'Etkinlikler', evTour:'Turnuva', evEvent:'Etkinlik', evLive:'Şimdi devam ediyor', evIn:x=>`${x} sonra başlıyor`, evDone:'Sona erdi', evWinner:'Kazanan', cdDH:(d,h)=>`${d} gün ${h} sa`, cdHM:(h,m)=>`${h} sa ${m} dk`, cdM:m=>`${m} dk`, ntT:'Bildirimler', ntS:'Yönetici duyuruları ve hesabınla ilgili bildirimler', ntNote:'Yöneticinin herkese gönderdiği duyurular ve hesabınla ilgili işlemler burada.', ntEmpty:'Henüz bildirim yok.', ntAnnT:'Duyuru', ntMeT:'Hesabınla ilgili', ntKick:r=>`🚪 Yönetici seni ${r} odasından çıkardı.`, ntBan:d=>`⛔ Hesabın kurallara uymadığı için ${d} tarihine kadar engellendi.`, ntBanInf:'⛔ Hesabın kurallara uymadığı için kalıcı olarak engellendi.', ntUnban:'✅ Hesabının engeli kaldırıldı. Tekrar hoş geldin!', ntMute:d=>`🔇 Yönetici seni ${d} tarihine kadar susturdu. Bu süre boyunca sohbetlere mesaj yazamazsın.`, ntRmute:r=>`🔇 Yönetici seni ${r} odasında susturdu. Oyun bitene ya da odadan çıkana kadar o odada yazamazsın.`, ntUnmute:'🔊 Susturman kaldırıldı, artık mesaj yazabilirsin.', ntNoPhoto:'🖼 Profil fotoğrafın kurallara uymadığı için yönetici tarafından kaldırıldı.', ntRename:n=>`✏️ Kullanıcı adın yönetici tarafından @${n} olarak değiştirildi.`, admInRoom:c=>`Şu an ${c} odasında`, admMuteAll:'Her yerde sustur', admBanAll:'Hesabı engelle', admProfile:'Profil', h1:'1 saat', h24:'24 saat', d7:'7 gün', d30:'30 gün', dInf:'Kalıcı', hostTools:'Oda yönetimi', muteBtn:'Odada sustur', unmuteBtn:'Susturmayı kaldır', kickBtn:'Odadan at', muteInfo:'Bu oyun bitene ya da odadan çıkana kadar odada mesaj yazamaz.', muteDone:x=>`@${x} susturuldu`, unmuteDone:x=>`@${x} artık yazabilir`, mutedRoomHost:'🔇 Oda kurucusu seni susturdu. Bu oyun bitene ya da odadan çıkana kadar odada mesaj yazamazsın.', mutedRoomAdm:'🔇 Yönetici tarafından susturuldunuz. Bu oyun bitene ya da odadan çıkana kadar odada mesaj yazamazsınız.', mutedG:d=>`🔇 Yönetici tarafından susturuldunuz. ${d} tarihine kadar hiçbir sohbette mesaj yazamazsınız.`, mutedUntilT:d=>`${d} tarihine kadar susturulmuş`, admRoomMute:c=>`Odada sustur (${c})`, admG1:'1 saat sustur', admG24:'24 saat sustur', admG7:'7 gün sustur', admGUnmute:'Susturmayı kaldır', admB:'Yönetici', resName:'Bu kullanıcı adı ayrılmış, başka bir ad seç', admTools:'Yönetici araçları', admDetail:'Detayları gör', admKick:c=>`Odadan at (${c})`, admBan7:'7 gün engelle', admBan30:'30 gün engelle', admBanInf:'Kalıcı engelle', admUnban:'Engeli kaldır', admNoPhoto:'Fotoğrafı kaldır', admRen:'Adını değiştir', admSave:'Kaydet', admKicked:x=>`@${x} odadan atıldı`, admBanned:x=>`@${x} engellendi`, admUnbanned:x=>`@${x} engeli kaldırıldı`, admPhotoDone:'Fotoğraf kaldırıldı', admBanForever:'Kalıcı olarak engelli', admBanUntil:d=>`${d} tarihine kadar engelli`, durM:m=>`${m} dk`, durHM:(h,m)=>`${h} sa ${m} dk`, dAcc:'Hesap', dJoined:'Katıldı', dSeen:'Son görülme', dWhere:'Şu an', dWhereRoom:c=>`🎮 ${c} odasında`, dWhereOn:'🟢 Çevrimiçi (lobide)', dWhereOff:'⚪ Çevrimdışı', dFriends:'Arkadaş sayısı', dGames:'Oyunlar', dG:'oyun', dP:'toplam puan', dW:'birincilik', dT:'oynama süresi', dAvg:'Oyun başına ortalama puan', dNote:'Puan ve birincilik online oyunlardan gelir. Tek telefon oyunları ve tur sayısı 16 Kasım 2026 güncellemesinden sonra sayılır.', dRank:'Sıralama ve kupalar', dReps:n=>`Hakkındaki şikayetler (${n})`, dNoReps:'Hakkında şikayet yok 👍', dBack:'Kişi kartına dön', giTr:'Türkçe isimler', giAz:'Azeri isimleri', giRound:n=>`Tur ${n}`, giRounds:n=>n ? `${n} tur` : 'Harfler bitene kadar', giTime:s=>`${s} sn`, giLeft:n=>`${n} harf kaldı`, cupLabW:'HAFTA', cupLabM:'AY', chW:'Haftanın Şampiyonu', chM:'Ayın Şampiyonu', chWs:'Hafta şampiyonluğu', chMs:'Ay şampiyonluğu', chNone:'Henüz yok — ilk sen ol!', ptsN:n=>`${n} puan`, gamesN:n=>`${n} oyun`, winsN:n=>`${n} galibiyet`, leadW:'Bu hafta lider', leadM:'Bu ay lider', leadNone:'henüz kimse yok', lbT:'Sıralama', lbWeek:'Bu hafta', lbMonth:'Bu ay', lbEnds:d=>`bitiş: ${d}`, lbEmpty:'Henüz kimse puan almadı. Online oyna, ilk sen ol! 🎡', prevW:'Geçen haftanın şampiyonu', prevM:'Geçen ayın şampiyonu', cupsT:'Kupalarım ve şampiyonluklarım', cupsS:'Ne zaman, hangi kupayı kazandın', cupsOf:x=>`@${x} kupaları`, cupsSee:'kupaları gör ›', cupsNone:'Henüz kupası yok.', cupsNoneMe:'Henüz kupan yok. Haftanın en çok puan toplayanı ol, ilk kupanı kazan! 🏆', stSemi:'YARI FİNAL', stSemiS:p=>`Son 4 kişi kaldınız · Her isim ${p} puan`, stSemiW:p=>`Son 4 kişi kaldı · Her isim ${p} puan`, stTop3:'SON 3', stTop3S:p=>`Son 3 kişi kaldınız · Her isim ${p} puan`, stTop3W:p=>`Son 3 kişi kaldı · Her isim ${p} puan`, stFinal:'FİNAL', stFinalMe:(x,p)=>`@${x} ile sen kaldınız · Her isim ${p} puan`, stFinalW:(a,b,p)=>`@${a} ile @${b} karşı karşıya · Her isim ${p} puan`, stWin:'TUR BİRİNCİSİ', stWinMe:b=>`Turu sen kazandın! +${b} bonus puan`, stWinS:(x,b)=>`@${x} · +${b} bonus puan`, ptsChip:n=>`+${n} puan`, upUnf:'Arkadaşlıktan çıkar', upAdd:'Arkadaş ekle', upMsg:'Mesaj yaz', blk:'Engelle', blkSure:'Emin misin? Tekrar bas', unblk:'Engeli kaldır', blkInfo:'Bu kişiyi engelledin. Sana mesaj ve davet gönderemez.', blkDone:x=>`@${x} engellendi`, unblkDone:x=>`@${x} engeli kaldırıldı`, rep:'Şikayet et', repT:x=>`@${x} kişisini şikayet et`, repQ:'Sebebi nedir?', rr_abuse:'Küfür / hakaret', rr_photo:'Uygunsuz fotoğraf', rr_spam:'Spam / rahatsız ediyor', rr_cheat:'Hile yapıyor', rr_other:'Diğer', repPh:'İstersen kısaca açıkla (isteğe bağlı)', repCtx:'Şikayet edilen mesaj:', repSend:'Şikayeti gönder', repDone:'Şikayetin alındı. Teşekkürler 🙏', pvT:'Gizlilik ve engellenenler', pvS:'Kim davet edebilir, engellediğin kişiler', pvInv:'Beni sadece arkadaşlarım davet edebilsin', pvInvS:'Açıksa tanımadığın kişiler seni odaya çağıramaz', pvBlk:'Engellenenler', pvNone:'Kimseyi engellemedin.', pvOn:'Artık sadece arkadaşların davet edebilir', pvOff:'Herkes davet edebilir', phT:'Profil fotoğrafı', phHint:'Parmağınla sürükleyip kaydır, iki parmakla ya da çubukla büyüt', phSave:'Kaydet', phCancel:'Vazgeç', phOther:'Başka fotoğraf seç', phDel:'Fotoğrafı kaldır', phDone:'Profil fotoğrafın güncellendi 👍', phDelDone:'Fotoğraf kaldırıldı', phErr:'Bu fotoğraf açılamadı', onlN:n=>`${n} kişi çevrimiçi`, nowT:'Şu an uygulamada', nowOn:'çevrimiçi', nowRooms:'açık oda', nowInR:'kişi odalarda', nowNone:'Şu an açık oda yok.', roomAnon:i=>`Oda ${i}`, roomN:n=>`${n}/11 kişi`, stWait:'Bekliyor', stGame:'Oyunda', lobT:'Lobidekiler', lobNote:'Şu an uygulamada olan ve oyunda olmayan kişiler. Davet edebilirsin.', lobNone:'Şu an boşta kimse yok.', badName:'Bu kullanıcı adı uygun değil', invite:'Davet et', crEx:x=>`✂️ Çarktan çıkarılan harfler: ${x} (Ayarlar'dan değiştirebilirsin)`, pOn:'🟢 Çevrimiçi', pGame:'🎮 Oyunda', pOff:'Çevrimdışı', pAgoM:m=>`${m} dk önce görüldü`, pAgoH:h=>`${h} saat önce görüldü`, pAgoD:d=>`${d} gün önce görüldü`, invT:x=>`@${x} seni oyuna çağırıyor!`, invB:c=>`Oda: ${c}`, invJoin:'Katıl', invNo:'Yok say', msgAll:'Tümü', allTitle:'Herkese açık sohbet', allNote:'Uygulamadaki herkes görür. Saygılı ol 🙂 İsme dokunarak arkadaş ekleyebilir ya da yazabilirsin.', allEmpty:'Henüz mesaj yok. İlk merhabayı sen de 👋', allSlow:'Biraz yavaş: 5 saniyede bir mesaj', del:'sil',  msgTitle:'Mesajlar', msgMenuS:'Özel, arkadaşlar ve herkese açık sohbet', msgDm:'Özel', msgWall:'Arkadaşlar', msgLogin:'Mesajlaşmak için giriş yap', msgChats:'Sohbetler', msgNoChats:'Henüz sohbet yok. Aşağıdan bir arkadaşına yaz.', msgNew:'Yeni mesaj', wallPost:'Tüm arkadaşlarına yaz', wallNote:n=>`Bu mesajı ${n} arkadaşının hepsi görür.`, wallPh:'Ne söylemek istersin? 😊', wallFeed:'Arkadaş paylaşımları', reply:'Yanıtla', wallEmpty:'Henüz paylaşım yok.', wallSent:n=>`Mesaj ${n} arkadaşına gönderildi`, msgNotFriend:'Sadece arkadaşlarına mesaj gönderebilirsin', msgPh:'Mesaj yaz…', msgEmpty:'Henüz mesaj yok. İlk mesajı sen yaz 👋', rcTitle:'Oda sohbeti', rcEmpty:'Odadakilere bir şey yaz 👋', reInvite:'🔁 Tekrar davet et', stRoom:'🟡 Başka bir odada', stPlay:'🎮 Şu an oyunda', busyRoom:x=>`@${x} şu an başka bir odada. Davetin yine de iletildi.`, busyPlay:x=>`@${x} şu an başka bir oyunda. Oyunu bitince davetini görecek.`, delAcc:'Hesabımı sil', delAccS:'Hesabın ve tüm bilgilerin kalıcı olarak silinir', delT:'Hesabını silmek istiyor musun?', delP:'Kullanıcı adın, arkadaş listen, arkadaşlık istekleri ve bildirim kayıtların kalıcı olarak silinir. Bu işlem geri alınamaz.', delPwPh:'Onay için şifreni yaz', delGo:'Evet, hesabımı sil', delNo:'Vazgeç', delDone:'Hesabın silindi. Hoşça kal 👋', delErr:'Silinemedi. Tekrar giriş yapıp yeniden dene.', delPwBad:'Şifre yanlış', privLink:'🔒 Gizlilik politikası',
-    kickQ:x=>`@${x} oyundan atılsın mı? Tekrar bas.`, outKick:x=>`⛔ @${x} oda kurucusu tarafından atıldı`, fbMine:'Mesajların ve cevaplar', fbReply:'Yönetici cevabı', fbNoReply:'Henüz cevap yok', frMenuS:'Ekle, kabul et, yönet', shareMenuS:'Uygulama linkini WhatsApp vb. ile paylaş', outQ:'Çıkış yapmak için tekrar bas', shareApp:'Arkadaşlarını davet et', shareAppText:'Harf Çarkı\'nı dene! Çarkı çevir, son harften isim söyle, arkadaşlarınla online yarış 🎡', frLogin:'Arkadaşlarını görmek için giriş yap', pushT:'Bildirimleri aç', pushS:'Davetler ve arkadaşlık istekleri telefon kilitliyken bile gelsin', pushBtn:'Aç', pushOn:'🔔 Bildirimler açıldı', pushDenied:'Bildirim izni kapalı. Tarayıcı ayarlarından bu site için bildirimlere izin ver.', pushNo:'Bu tarayıcı bildirimleri desteklemiyor', ogTitle:'Oyun', micErr:'Mikrofon açılamadı. Tarayıcı ayarlarından mikrofon izni ver ve "Mikrofonu aç"a bas.', ogRound:(a,b)=>`Tur ${a}${b ? '/' + b : ''}`, ogReady:'Oyun başlıyor', ogFirst:x=>`İlk isim ${x} harfiyle başlamalı`, ogWon:x=>`🏆 Turu <b>@${x}</b> kazandı (+2)`, ogYouSpin:'🎡 Sıra sende: çarkı çevir!<span class="pv"> (20 sn içinde çevirmezsen kendiliğinden döner)</span>', ogSpinBtn:'Çarkı Çevir', ogWaitSpin:x=>`<b>@${x}</b> çarkı çevirecek…`, ogSpinning:'Çark dönüyor…',
+    kickQ:x=>`@${x} oyundan atılsın mı? Tekrar bas.`, outKick:x=>`⛔ @${x} oda kurucusu tarafından atıldı`, fbMine:'Mesajların ve cevaplar', fbReply:'Yönetici cevabı', fbNoReply:'Henüz cevap yok', frMenuS:'Ekle, kabul et, yönet', shareMenuS:'Uygulama linkini WhatsApp vb. ile paylaş', outQ:'Çıkış yapmak için tekrar bas', shareApp:'Arkadaşlarını davet et', shareAppText:'Harf Çarkı\'nı dene! Çarkı çevir, son harften isim söyle, arkadaşlarınla online yarış 🎡', frLogin:'Arkadaşlarını görmek için giriş yap', pushT:'Bildirimleri aç', pushS:'Davetler ve arkadaşlık istekleri telefon kilitliyken bile gelsin', pushBtn:'Aç', pushOn:'🔔 Bildirimler açıldı', pushDenied:'Bildirim izni kapalı. Telefon ayarlarından Harf Çarkı için bildirimleri aç.', pushNo:'Bu tarayıcı bildirimleri desteklemiyor', ogTitle:'Oyun', micErr:'Mikrofon açılamadı. Telefon ayarlarından mikrofon izni ver ve "Mikrofonu aç"a bas.', ogRound:(a,b)=>`Tur ${a}${b ? '/' + b : ''}`, ogReady:'Oyun başlıyor', ogFirst:x=>`İlk isim ${x} harfiyle başlamalı`, ogWon:x=>`🏆 Turu <b>@${x}</b> kazandı (+2)`, ogYouSpin:'🎡 Sıra sende: çarkı çevir!<span class="pv"> (20 sn içinde çevirmezsen kendiliğinden döner)</span>', ogSpinBtn:'Çarkı Çevir', ogWaitSpin:x=>`<b>@${x}</b> çarkı çevirecek…`, ogSpinning:'Çark dönüyor…',
     ogYourTurn:x=>`✍️ Sıra sende! <b>${x}</b> harfiyle bir isim söyle`, ogTheirTurn:(a,b)=>`Sıra <b>@${a}</b>'de · harf: <b>${b}</b>`, ogOutWatch:(a,b)=>`Bu turdan elendin. Sıra <b>@${a}</b>'de · harf: <b>${b}</b>`, pttHold:'Basılı tut ve konuş', pttLive:'Dinliyorum… bırakınca gönderilir', typeName:'Kaydırarak ismi yaz…', sendName:'Gönder', ogMic:'Mikrofonu aç', ogMicOff:'Mikrofonu kapat',
     outTime:x=>`⏱ @${x} süresi doldu, elendi`, outLeft:x=>`🚫 @${x} uygulamadan çıktı, elendi`, outQuit:x=>`🚪 @${x} oyundan ayrıldı`, ogEnd:'Oyun bitti', pts:'puan', ogAgain:'Tekrar oyna', ogWaitAgain:x=>`@${x} yeni oyun başlatabilir`, ogShare:'Sonucu paylaş',
     leftT1:'Bu turdan elendin', leftP1:n=>`Oyun sırasında uygulamadan çıktığın için bu turdan elendin (${n}/3). 3. kez çıkarsan odadan atılırsın.`,
@@ -4242,7 +4306,7 @@ const OTX = {
     rmStart:'Oyunu başlat', rmNeed2:'Başlatmak için en az 2 kişi gerekli', rmWaitHost:x=>`@${x} oyunu başlatınca oyun başlayacak`, rmClose:'Odayı kapat', rmLeave:'Odadan çık',
     shareText:c=>`Harf Çarkı'nda benimle oyna! Oda: ${c}`, copied:'Link kopyalandı', linkLogin:'Odaya katılmak için önce giriş yap' },
   az:{crNameL:'Otaq adı', crNamePh:'Məs: Axşam turniri', crVisL:'Giriş', visOpen:'🌍 Hamıya açıq', visLock:'🔒 Şifrəli', crPinPh:'4 rəqəmli şifrə', errName:'Otağa ad ver (ən az 2 hərf)', errPin:'Şifrə 4 rəqəm olmalıdır', pinAskT:'🔒 Bu otaq şifrəlidir', pinAskS:'Otaq sahibinin verdiyi 4 rəqəmli şifrəni yaz', pinBad:'Şifrə səhvdir, yenidən yoxla', pinShow:'Şifrə', roomsT:'Otaqlar', frTag:'Dostun', ok:'Oldu', srDevice:'Səs tanıma cihazın öz sisteminə keçdi', stLoseR:'RAUNDU UDUZDUN', tWonMe:'Komandan raundu qazandı!', gWonMe:'Oyunu qazandın!', gLostMe:'Oyunu uduzdun', tHint:'O biri komandaya keçmək üçün oradakı boş yerə iki dəfə toxun.', nJoin:x=>`👋 @${x} otağa qoşuldu`, nJoinT:(x,t)=>`👋 @${x} ${t} komandasına qoşuldu`, nMove:(x,t)=>`⇄ @${x} ${t} komandasına keçdi`, nQuitR:x=>`🚪 @${x} otaqdan çıxdı`, nQuitG:x=>`🚪 @${x} oyunu tərk etdi`, nKick:x=>`⛔ @${x} otaqdan çıxarıldı`, goNear:'Yanına get', noRoomSpace:'Otaqda yer yoxdur', goNearT:(x,t)=>`@${x} otağına, ${t} komandasına qoşulursan…`, hostB:'Otaq başçısı', rcLock:x=>`Mesajların yalnız ${x} komandasına gedir, rəqib komanda görə bilməz.`, rcToL:'Kimə:', rcPhTo:x=>`${x} komandasına yaz…`, rcAllT:'Hamıya', rcPhAll:'Hamıya yaz (iki komanda da görür)…', rcPhTeam:x=>`Komandana yaz (${x})…`, endClose:'Bağla', endSee:'Nəticələr', tCrNote:'İki komanda: 🏔️ Qafqaz və 🌲 Toros. Hər komandada 2–4 nəfər. Növbə komandalar arasında dəyişir: Qafqaz, Toros, Qafqaz, Toros…', typeL:'Otaq növü', typeS:'👤 Hər kəs tək', typeT:'👥 Komanda rejimi', tnA:'Qafqaz', tnB:'Toros', tJoin:'Bu komandaya keç', tEmpty:'Boş yer', tNeed:'Hər komandada ən azı 2 nəfər olmalıdır', tFull:'Bu komanda doludur (ən çox 4 nəfər)', tWonR:x=>`🏆 ${x} raundu qazandı`, tWonG:x=>`🏆 ${x} qazandı!`, tTie:'🤝 Heç-heçə!', tName:'Komanda adı', tMove:'O biri komandaya keçir', tRoomT:'👥 Komanda', tWinS:(x,n)=>`${x} komandasına +${n} xal`, tPts:'komanda xalı', tVs:'qarşı', srRetry:'Anlaşılmadı, yenidən de.', srToWeb:'Səs serveri cavab vermədi, telefonun öz səs tanımasına keçildi. Yenidən de.', fastT:'Sürətli cavab!', cbT:'Oyun bağlansın?', cbP:'Oyun bitəcək, xallar və deyilənlər silinəcək.', cbNo:'Xeyr', cbYes:'Bəli, bağla', giTrU:'Ölkələr · TR', giAzU:'Ölkələr', giTrK:'Qarışıq · TR', giAzK:'Qarışıq', modeU:'🌍 Ölkələr', modeK:'🎲 Qarışıq', cat_n:'👤 Bu raund: Ad', cat_s:'🏙 Bu raund: Şəhər', cat_u:'🌍 Bu raund: Ölkə', mixCat:c=>c, giTrS:'Türk şəhərləri', giAzS:'Azərbaycan şəhərləri', modeL:'Oyun növü', modeN:'👤 Adlar', modeS:'🏙 Şəhərlər', liteT:'⚡ Yüngül görünüş', liteS:'Zəif telefonlarda donmanın qarşısını alır (bəzəklər bağlanır)', invPickT:'Dəvət et', invSelAll:'Hamısını seç', invSelGo:n=>`Seçilənləri dəvət et${n ? ' (' + n + ')' : ''}`, invSelDone:n=>`${n} nəfərə dəvət göndərildi`, invNone:'Dəvət ediləcək kimsə yoxdur', offSetT:'Oyun ayarları', offStart:'▶ Başla', offNewGame:'Oyun bitdi, yeni oyun başlayır', offSpin:'🎡 Növbə səndədir: çarxı fırlat!', offSpinP:a=>`🎡 Növbə: <b>${a}</b> · çarxı fırlat!`, msgTitleD:'Mesajlar', dockAll:'Hamısı', dockEmpty:'Yeni mesaj yoxdur', offChatT:'Ümumi yazışma', offChatPh:'Hamıya mesaj yaz…', offChatLogin:'Mesajları görmək üçün daxil ol', offTagG:'Ümumi', offTagF:'Dostlar', offTagP:'Şəxsi', offTurn:(a,x)=>`✍️ Növbə: <b>${a}</b> · <b>${x}</b> hərfi ilə ad de`, secShort:'san', hereY:'Otaqdadır', hereN:'Otaqda deyil', startAbsent:x=>`${x} hazırda otaqda deyil. Onlarsız başlatmaq üçün yenidən ▶ Başlat düyməsinə bas.`, gameStartedPull:'🎮 Oyun başladı!', pttPrep:'Hazırlanır… bir an gözlə', pttWait:'Yazıya çevrilir…', micNet:'Səs tanıma üçün internet lazımdır. Adı yazaraq da göndərə bilərsən.', micBusy:'Mikrofon başqa tətbiq tərəfindən istifadə olunur. O tətbiqi bağlayıb yenidən cəhd et.', azSRFallback:'Bu telefonda Azərbaycanca səs tanıma yoxdur; Türkcə tanıma ilə davam edilir, adlar Azərbaycan siyahısına görə düzəldiləcək.', instT:'Tətbiqi yüklə', instS:'Ana ekrana tam ekran tətbiq kimi əlavə et', instGo:'Yüklə', instDone:'Tətbiq yükləndi 🎉', instHowT:'Tətbiqi yüklə', instHow:'1. Ana ekrandakı köhnə <b>Harf Çarkı</b> nişanına basılı saxla və <b>Sil</b> de.<br>2. Chrome-da sağ yuxarıdakı <b>⋮</b> menyusuna bas.<br>3. <b>Tətbiqi quraşdır</b> (və ya Ana ekrana əlavə et) seç.', oldT:'Tətbiqin yeni versiyasını yüklə', oldP:'Köhnə qısayoldan açdın. Yuxarıdakı zolaq və X olmadan tam ekran açılması üçün yeni versiyanı yüklə.', netWeak:'İnternet bağlantısı zəifdir', netGood:'Bağlantı düzəldi', netDown:'İnternet bağlantısı kəsildi', netRetry:n=>`Yenidən qoşulur… (${n}. cəhd)`, netUp:'İnternetə yenidən qoşuldu', outConn:x=>`📶 @${x} bağlantısı kəsildi, oyundan çıxarıldı`, connKickT:'Bağlantın kəsildi', connKickP:'İnternet bağlantın uzun müddət (1,5 dəqiqədən çox) kəsik qaldığı üçün oyundan çıxarıldın. Bağlantın düzələndə yenidən qoşula bilərsən.', admWarn:'Xəbərdar et', admDelMsgs:'Açıq mesajlarını sil', admWarnPh:'Xəbərdarlıq mesajını yaz…', admWarnSend:'Xəbərdarlığı göndər', admWarned:x=>`@${x} xəbərdar edildi`, admMsgsDeleted:n=>`${n} mesaj silindi`, wp1:'Xahiş edirik söyüşlü və kobud mesaj yazma.', wp2:'Spam etmə, eyni mesajı təkrar-təkrar göndərmə.', wp3:'Digər oyunçulara hörmətli ol.', wp4:'Uyğunsuz profil şəkli istifadə etmə.', ntWarn:x=>`⚠️ İdarəçi xəbərdarlığı: ${x} Təkrarlansa hesabına məhdudiyyət tətbiq edilə bilər.`, ntRepDone:x=>`👍 @${x} haqqındakı şikayətin yoxlanıldı və lazımi tədbir görüldü. Təşəkkürlər!`, ntEvWin:x=>`🏆 Təbriklər! «${x}» tədbirinin qalibi oldun!`, dHist:'Cəza tarixçəsi', dNoHist:'Heç bir əməliyyat edilməyib.', mtT:'Texniki işlər gedir 🔧', mtP:'Tətbiqi daha yaxşı edirik. Tezliklə qayıdacağıq!', mtLocal:'Bu vaxt bir telefonda oyna', evTitle:'Tədbirlər', evTour:'Turnir', evEvent:'Tədbir', evLive:'İndi davam edir', evIn:x=>`${x} sonra başlayır`, evDone:'Başa çatdı', evWinner:'Qalib', cdDH:(d,h)=>`${d} gün ${h} saat`, cdHM:(h,m)=>`${h} saat ${m} dəq`, cdM:m=>`${m} dəq`, ntT:'Bildirişlər', ntS:'İdarəçi elanları və hesabınla bağlı bildirişlər', ntNote:'İdarəçinin hamıya göndərdiyi elanlar və hesabınla bağlı əməliyyatlar burada.', ntEmpty:'Hələ bildiriş yoxdur.', ntAnnT:'Elan', ntMeT:'Hesabınla bağlı', ntKick:r=>`🚪 İdarəçi səni ${r} otağından çıxardı.`, ntBan:d=>`⛔ Hesabın qaydalara uyğun olmadığı üçün ${d} tarixinədək bloklandı.`, ntBanInf:'⛔ Hesabın qaydalara uyğun olmadığı üçün həmişəlik bloklandı.', ntUnban:'✅ Hesabının bloku götürüldü. Yenidən xoş gəldin!', ntMute:d=>`🔇 İdarəçi səni ${d} tarixinədək susdurdu. Bu müddətdə söhbətlərə mesaj yaza bilməzsən.`, ntRmute:r=>`🔇 İdarəçi səni ${r} otağında susdurdu. Oyun bitənə və ya otaqdan çıxana qədər o otaqda yaza bilməzsən.`, ntUnmute:'🔊 Susdurman götürüldü, artıq mesaj yaza bilərsən.', ntNoPhoto:'🖼 Profil şəklin qaydalara uyğun olmadığı üçün idarəçi tərəfindən silindi.', ntRename:n=>`✏️ İstifadəçi adın idarəçi tərəfindən @${n} olaraq dəyişdirildi.`, admInRoom:c=>`Hazırda ${c} otağında`, admMuteAll:'Hər yerdə sustur', admBanAll:'Hesabı blokla', admProfile:'Profil', h1:'1 saat', h24:'24 saat', d7:'7 gün', d30:'30 gün', dInf:'Həmişəlik', hostTools:'Otaq idarəsi', muteBtn:'Otaqda sustur', unmuteBtn:'Susdurmanı götür', kickBtn:'Otaqdan çıxar', muteInfo:'Bu oyun bitənə və ya otaqdan çıxana qədər otaqda mesaj yaza bilməz.', muteDone:x=>`@${x} susduruldu`, unmuteDone:x=>`@${x} artıq yaza bilər`, mutedRoomHost:'🔇 Otağı quran səni susdurdu. Bu oyun bitənə və ya otaqdan çıxana qədər otaqda mesaj yaza bilməzsən.', mutedRoomAdm:'🔇 İdarəçi tərəfindən susduruldunuz. Bu oyun bitənə və ya otaqdan çıxana qədər otaqda mesaj yaza bilməzsiniz.', mutedG:d=>`🔇 İdarəçi tərəfindən susduruldunuz. ${d} tarixinədək heç bir söhbətdə mesaj yaza bilməzsiniz.`, mutedUntilT:d=>`${d} tarixinədək susdurulub`, admRoomMute:c=>`Otaqda sustur (${c})`, admG1:'1 saat sustur', admG24:'24 saat sustur', admG7:'7 gün sustur', admGUnmute:'Susdurmanı götür', admB:'İdarəçi', resName:'Bu istifadəçi adı ayrılıb, başqa ad seç', admTools:'İdarəçi alətləri', admDetail:'Ətraflı bax', admKick:c=>`Otaqdan çıxar (${c})`, admBan7:'7 gün blokla', admBan30:'30 gün blokla', admBanInf:'Həmişəlik blokla', admUnban:'Bloku götür', admNoPhoto:'Şəkli sil', admRen:'Adını dəyiş', admSave:'Yadda saxla', admKicked:x=>`@${x} otaqdan çıxarıldı`, admBanned:x=>`@${x} bloklandı`, admUnbanned:x=>`@${x} blokdan çıxarıldı`, admPhotoDone:'Şəkil silindi', admBanForever:'Həmişəlik bloklanıb', admBanUntil:d=>`${d} tarixinədək bloklanıb`, durM:m=>`${m} dəq`, durHM:(h,m)=>`${h} saat ${m} dəq`, dAcc:'Hesab', dJoined:'Qoşulub', dSeen:'Son görünmə', dWhere:'Hazırda', dWhereRoom:c=>`🎮 ${c} otağında`, dWhereOn:'🟢 Onlayn (lobbidə)', dWhereOff:'⚪ Oflayn', dFriends:'Dost sayı', dGames:'Oyunlar', dG:'oyun', dP:'ümumi xal', dW:'birincilik', dT:'oyun müddəti', dAvg:'Oyun başına orta xal', dNote:'Xal və birincilik onlayn oyunlardan gəlir. Tək telefon oyunları və raund sayı 16 Noyabr 2026 yeniləməsindən sonra sayılır.', dRank:'Sıralama və kuboklar', dReps:n=>`Haqqında şikayətlər (${n})`, dNoReps:'Haqqında şikayət yoxdur 👍', dBack:'Şəxs kartına qayıt', giTr:'Türk adları', giAz:'Azərbaycan adları', giRound:n=>`Raund ${n}`, giRounds:n=>n ? `${n} raund` : 'Hərflər bitənədək', giTime:s=>`${s} san`, giLeft:n=>`${n} hərf qaldı`, cupLabW:'HƏFTƏ', cupLabM:'AY', chW:'Həftənin Çempionu', chM:'Ayın Çempionu', chWs:'Həftə çempionluğu', chMs:'Ay çempionluğu', chNone:'Hələ yoxdur — ilk sən ol!', ptsN:n=>`${n} xal`, gamesN:n=>`${n} oyun`, winsN:n=>`${n} qələbə`, leadW:'Bu həftə lider', leadM:'Bu ay lider', leadNone:'hələ heç kim yoxdur', lbT:'Sıralama', lbWeek:'Bu həftə', lbMonth:'Bu ay', lbEnds:d=>`bitir: ${d}`, lbEmpty:'Hələ heç kim xal almayıb. Onlayn oyna, ilk sən ol! 🎡', prevW:'Keçən həftənin çempionu', prevM:'Keçən ayın çempionu', cupsT:'Kuboklarım və çempionluqlarım', cupsS:'Nə vaxt, hansı kuboku qazandın', cupsOf:x=>`@${x} kubokları`, cupsSee:'kuboklara bax ›', cupsNone:'Hələ kuboku yoxdur.', cupsNoneMe:'Hələ kubokun yoxdur. Həftənin ən çox xal toplayanı ol, ilk kubokunu qazan! 🏆', stSemi:'YARIMFİNAL', stSemiS:p=>`Son 4 nəfər qaldınız · Hər ad ${p} xal`, stSemiW:p=>`Son 4 nəfər qaldı · Hər ad ${p} xal`, stTop3:'SON 3', stTop3S:p=>`Son 3 nəfər qaldınız · Hər ad ${p} xal`, stTop3W:p=>`Son 3 nəfər qaldı · Hər ad ${p} xal`, stFinal:'FİNAL', stFinalMe:(x,p)=>`@${x} ilə sən qaldınız · Hər ad ${p} xal`, stFinalW:(a,b,p)=>`@${a} ilə @${b} üz-üzə · Hər ad ${p} xal`, stWin:'RAUND BİRİNCİSİ', stWinMe:b=>`Raundu sən qazandın! +${b} bonus xal`, stWinS:(x,b)=>`@${x} · +${b} bonus xal`, ptsChip:n=>`+${n} xal`, upUnf:'Dostluqdan çıxar', upAdd:'Dost əlavə et', upMsg:'Mesaj yaz', blk:'Blokla', blkSure:'Əminsən? Yenə bas', unblk:'Bloku götür', blkInfo:'Bu şəxsi blokladın. Sənə mesaj və dəvət göndərə bilməz.', blkDone:x=>`@${x} bloklandı`, unblkDone:x=>`@${x} blokdan çıxarıldı`, rep:'Şikayət et', repT:x=>`@${x} haqqında şikayət`, repQ:'Səbəb nədir?', rr_abuse:'Söyüş / təhqir', rr_photo:'Uyğunsuz şəkil', rr_spam:'Spam / narahat edir', rr_cheat:'Hiylə edir', rr_other:'Digər', repPh:'İstəsən qısaca izah et (istəyə bağlı)', repCtx:'Şikayət edilən mesaj:', repSend:'Şikayəti göndər', repDone:'Şikayətin qəbul edildi. Təşəkkürlər 🙏', pvT:'Məxfilik və bloklananlar', pvS:'Kim dəvət edə bilər, blokladığın şəxslər', pvInv:'Məni yalnız dostlarım dəvət edə bilsin', pvInvS:'Açıqdırsa tanımadığın şəxslər səni otağa çağıra bilməz', pvBlk:'Bloklananlar', pvNone:'Heç kimi bloklamamısan.', pvOn:'İndi yalnız dostların dəvət edə bilər', pvOff:'Hər kəs dəvət edə bilər', phT:'Profil şəkli', phHint:'Barmağınla sürüşdür, iki barmaqla və ya çubuqla böyüt', phSave:'Yadda saxla', phCancel:'İmtina', phOther:'Başqa şəkil seç', phDel:'Şəkli sil', phDone:'Profil şəklin yeniləndi 👍', phDelDone:'Şəkil silindi', phErr:'Bu şəkil açılmadı', onlN:n=>`${n} nəfər onlayn`, nowT:'Hazırda tətbiqdə', nowOn:'onlayn', nowRooms:'açıq otaq', nowInR:'nəfər otaqlarda', nowNone:'Hazırda açıq otaq yoxdur.', roomAnon:i=>`Otaq ${i}`, roomN:n=>`${n}/11 nəfər`, stWait:'Gözləyir', stGame:'Oyunda', lobT:'Lobbidəkilər', lobNote:'Hazırda tətbiqdə olan və oyunda olmayan insanlar. Dəvət edə bilərsən.', lobNone:'Hazırda boşda heç kim yoxdur.', badName:'Bu istifadəçi adı uyğun deyil', invite:'Dəvət et', crEx:x=>`✂️ Çarxdan çıxarılan hərflər: ${x} (Ayarlardan dəyişə bilərsən)`, pOn:'🟢 Onlayn', pGame:'🎮 Oyunda', pOff:'Oflayn', pAgoM:m=>`${m} dəq əvvəl görünüb`, pAgoH:h=>`${h} saat əvvəl görünüb`, pAgoD:d=>`${d} gün əvvəl görünüb`, invT:x=>`@${x} səni oyuna çağırır!`, invB:c=>`Otaq: ${c}`, invJoin:'Qoşul', invNo:'Keç', msgAll:'Hamısı', allTitle:'Hamıya açıq söhbət', allNote:'Tətbiqdəki hər kəs görür. Hörmətli ol 🙂 Ada toxunaraq dost əlavə edə və ya yaza bilərsən.', allEmpty:'Hələ mesaj yoxdur. İlk salamı sən ver 👋', allSlow:'Bir az yavaş: 5 saniyədə bir mesaj', del:'sil',  msgTitle:'Mesajlar', msgMenuS:'Şəxsi, dostlar və hamıya açıq söhbət', msgDm:'Şəxsi', msgWall:'Dostlar', msgLogin:'Mesajlaşmaq üçün daxil ol', msgChats:'Söhbətlər', msgNoChats:'Hələ söhbət yoxdur. Aşağıdan bir dostuna yaz.', msgNew:'Yeni mesaj', wallPost:'Bütün dostlarına yaz', wallNote:n=>`Bu mesajı ${n} dostunun hamısı görəcək.`, wallPh:'Nə demək istəyirsən? 😊', wallFeed:'Dost paylaşımları', reply:'Cavab ver', wallEmpty:'Hələ paylaşım yoxdur.', wallSent:n=>`Mesaj ${n} dostuna göndərildi`, msgNotFriend:'Yalnız dostlarına mesaj göndərə bilərsən', msgPh:'Mesaj yaz…', msgEmpty:'Hələ mesaj yoxdur. İlk mesajı sən yaz 👋', rcTitle:'Otaq söhbəti', rcEmpty:'Otaqdakılara nəsə yaz 👋', reInvite:'🔁 Yenidən dəvət et', stRoom:'🟡 Başqa otaqdadır', stPlay:'🎮 Hazırda oyundadır', busyRoom:x=>`@${x} hazırda başqa otaqdadır. Dəvətin yenə də göndərildi.`, busyPlay:x=>`@${x} hazırda başqa oyundadır. Oyun bitəndə dəvətini görəcək.`, delAcc:'Hesabımı sil', delAccS:'Hesabın və bütün məlumatların həmişəlik silinir', delT:'Hesabını silmək istəyirsən?', delP:'İstifadəçi adın, dost siyahın, dostluq istəkləri və bildiriş qeydlərin həmişəlik silinir. Bu əməliyyat geri qaytarılmır.', delPwPh:'Təsdiq üçün şifrəni yaz', delGo:'Bəli, hesabımı sil', delNo:'İmtina et', delDone:'Hesabın silindi. Sağ ol 👋', delErr:'Silinmədi. Yenidən daxil olub təkrar cəhd et.', delPwBad:'Şifrə səhvdir', privLink:'🔒 Məxfilik siyasəti',
-    kickQ:x=>`@${x} oyundan çıxarılsın? Yenidən bas.`, outKick:x=>`⛔ @${x} otağı quran tərəfindən çıxarıldı`, fbMine:'Mesajların və cavablar', fbReply:'İdarəçi cavabı', fbNoReply:'Hələ cavab yoxdur', frMenuS:'Əlavə et, qəbul et, idarə et', shareMenuS:'Tətbiq linkini WhatsApp və s. ilə paylaş', outQ:'Çıxış etmək üçün yenidən bas', shareApp:'Dostlarını dəvət et', shareAppText:'Harf Çarkı-nı yoxla! Çarxı fırlat, son hərfdən ad de, dostlarınla onlayn yarış 🎡', frLogin:'Dostlarını görmək üçün daxil ol', pushT:'Bildirişləri aç', pushS:'Dəvətlər və dostluq istəkləri telefon kilidli olanda belə gəlsin', pushBtn:'Aç', pushOn:'🔔 Bildirişlər açıldı', pushDenied:'Bildiriş icazəsi bağlıdır. Brauzer ayarlarından bu sayt üçün bildirişlərə icazə ver.', pushNo:'Bu brauzer bildirişləri dəstəkləmir', ogTitle:'Oyun', micErr:'Mikrofon açılmadı. Brauzer ayarlarından mikrofon icazəsi ver və "Mikrofonu aç" düyməsinə bas.', ogRound:(a,b)=>`Raund ${a}${b ? '/' + b : ''}`, ogReady:'Oyun başlayır', ogFirst:x=>`İlk ad ${x} hərfi ilə başlamalıdır`, ogWon:x=>`🏆 Raundu <b>@${x}</b> qazandı (+2)`, ogYouSpin:'🎡 Növbə səndədir: çarxı fırlat!<span class="pv"> (20 san ərzində fırlatmasan özü dönəcək)</span>', ogSpinBtn:'Çarxı fırlat', ogWaitSpin:x=>`<b>@${x}</b> çarxı fırladacaq…`, ogSpinning:'Çarx fırlanır…',
+    kickQ:x=>`@${x} oyundan çıxarılsın? Yenidən bas.`, outKick:x=>`⛔ @${x} otağı quran tərəfindən çıxarıldı`, fbMine:'Mesajların və cavablar', fbReply:'İdarəçi cavabı', fbNoReply:'Hələ cavab yoxdur', frMenuS:'Əlavə et, qəbul et, idarə et', shareMenuS:'Tətbiq linkini WhatsApp və s. ilə paylaş', outQ:'Çıxış etmək üçün yenidən bas', shareApp:'Dostlarını dəvət et', shareAppText:'Harf Çarkı-nı yoxla! Çarxı fırlat, son hərfdən ad de, dostlarınla onlayn yarış 🎡', frLogin:'Dostlarını görmək üçün daxil ol', pushT:'Bildirişləri aç', pushS:'Dəvətlər və dostluq istəkləri telefon kilidli olanda belə gəlsin', pushBtn:'Aç', pushOn:'🔔 Bildirişlər açıldı', pushDenied:'Bildiriş icazəsi bağlıdır. Telefon ayarlarından Harf Çarkı üçün bildirişləri aç.', pushNo:'Bu brauzer bildirişləri dəstəkləmir', ogTitle:'Oyun', micErr:'Mikrofon açılmadı. Telefon ayarlarından mikrofon icazəsi ver və "Mikrofonu aç" düyməsinə bas.', ogRound:(a,b)=>`Raund ${a}${b ? '/' + b : ''}`, ogReady:'Oyun başlayır', ogFirst:x=>`İlk ad ${x} hərfi ilə başlamalıdır`, ogWon:x=>`🏆 Raundu <b>@${x}</b> qazandı (+2)`, ogYouSpin:'🎡 Növbə səndədir: çarxı fırlat!<span class="pv"> (20 san ərzində fırlatmasan özü dönəcək)</span>', ogSpinBtn:'Çarxı fırlat', ogWaitSpin:x=>`<b>@${x}</b> çarxı fırladacaq…`, ogSpinning:'Çarx fırlanır…',
     ogYourTurn:x=>`✍️ Növbə səndədir! <b>${x}</b> hərfi ilə ad de`, ogTheirTurn:(a,b)=>`Növbə <b>@${a}</b>-dadır · hərf: <b>${b}</b>`, ogOutWatch:(a,b)=>`Bu raunddan çıxdın. Növbə <b>@${a}</b>-dadır · hərf: <b>${b}</b>`, pttHold:'Basılı saxla və danış', pttLive:'Dinləyirəm… buraxanda göndərilir', typeName:'Sürüşdürərək adı yaz…', sendName:'Göndər', ogMic:'Mikrofonu aç', ogMicOff:'Mikrofonu bağla',
     outTime:x=>`⏱ @${x} vaxtı bitdi, çıxdı`, outLeft:x=>`🚫 @${x} tətbiqdən çıxdı, raunddan çıxarıldı`, outQuit:x=>`🚪 @${x} oyundan ayrıldı`, ogEnd:'Oyun bitdi', pts:'xal', ogAgain:'Yenidən oyna', ogWaitAgain:x=>`@${x} yeni oyun başlada bilər`, ogShare:'Nəticəni paylaş',
     leftT1:'Bu raunddan çıxdın', leftP1:n=>`Oyun zamanı tətbiqdən çıxdığın üçün bu raunddan çıxarıldın (${n}/3). 3-cü dəfə çıxsan otaqdan çıxarılacaqsan.`,
@@ -4394,42 +4458,53 @@ function cityize(x){ if (typeof x !== 'string') return x; const k = kindOf(lang)
 const OL = { friends:[], inReqs:[], outReqs:[], invites:[], rooms:[], subs:[], roomSubs:[], room:null, code:null, roomUnsub:null, beat:null };
 const fid = () => new Set(OL.friends.map(f => f.id));
 const AVC = new Map();
-function avUrl(m){ if (!m || !m.startsWith('av:')) return m || ''; if (AVC.has(m)) return AVC.get(m) || ''; try { const v = localStorage.getItem('iz-av-' + m); if (v){ AVC.set(m, v); return v; } } catch(_){} return ''; }
+function avUrl(m){ if (!m || !m.startsWith('av:')) return m || ''; if (AVC.has(m)) return AVC.get(m) || ''; try { const v = localStorage.getItem('iz-av-' + m); if (v && safeImg(v)){ AVC.set(m, v); return v; } } catch(_){} return ''; }
 const AVQ = new Set();
 function avLoad(m){
   if (AVQ.has(m) || AVC.has(m) || !FB || !me) return; AVQ.add(m);
   const uid = m.split(':')[1];
   FB.F.getDoc(FB.F.doc(FB.db, 'avatars', uid)).then(d => {
-    const v = d.exists() ? (d.data().p || '') : ''; AVC.set(m, v);
+    const v = d.exists() ? safeImg(d.data().p) : ''; AVC.set(m, v);
     if (v) try { localStorage.setItem('iz-av-' + m, v); } catch(_){}
-    document.querySelectorAll(`[data-avk="${m}"]`).forEach(el => { if (v) el.innerHTML = `<img src="${v}" alt="">`; });
+    document.querySelectorAll(`[data-avk="${CSS.escape(m)}"]`).forEach(el => { if (v) el.innerHTML = `<img src="${escH(v)}" alt="">`; });
   }).catch(() => { AVQ.delete(m); });
 }
+/* Güvenlik: başka oyuncudan gelen ad ve fotoğraf metin değilse ya da görsel adresi değilse ekranı bozmasın */
+const safeImg = v => typeof v === 'string' && /^(https:\/\/[a-z0-9-]+\.googleusercontent\.com\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(v) ? v : '';
 const avOf = (name, photo, cls = '') => {
+  name = String(name || '?'); photo = typeof photo === 'string' ? photo : '';
   if (photo === 'none') photo = '';
   if (photo && photo.startsWith('av:')){ const u = avUrl(photo); if (u) return avOf0(name, u, cls); setTimeout(() => avLoad(photo), 0);
     return `<span class="av ${cls}" data-avk="${escH(photo)}">${escH((name || '?').charAt(0).toLocaleUpperCase('tr'))}</span>`; }
   return avOf0(name, photo, cls);
 };
-const avOf0 = (name, photo, cls = '') => `<span class="av ${cls}">${photo ? `<img src="${escH(photo)}" alt="" referrerpolicy="no-referrer">` : escH((name || '?').charAt(0).toLocaleUpperCase('tr'))}</span>`;
+const avOf0 = (name, photo, cls = '') => `<span class="av ${cls}">${(photo = safeImg(photo)) ? `<img src="${escH(photo)}" alt="" referrerpolicy="no-referrer">` : escH((name || '?').charAt(0).toLocaleUpperCase('tr'))}</span>`;
 const myCard = () => ({ name: profile.username, photo: myPhoto() });
 const ROOM_URL = c => location.origin + location.pathname + '?oda=' + c + (PINS[c] ? '&p=' + PINS[c] : '');
 
 function stopLobby(){ OL.subs.forEach(u => u()); OL.subs = []; OL.roomSubs.forEach(u => u()); OL.roomSubs = []; OL.friends = []; OL.inReqs = []; OL.outReqs = []; OL.invites = []; OL.rooms = []; }
+/* Hesaba bağlı dinleyiciler: çıkışta kapanır ki sonraki hesap öncekinin engel listesini ve uyarılarını görmesin */
+function stopWatch(){
+  ['blkSub', 'meSub'].forEach(k => { if (OL[k]) OL[k](); OL[k] = null; });
+  if (OL.ntSubs) OL.ntSubs.forEach(u => u()); OL.ntSubs = null;
+  if (MSG.thUnsub){ MSG.thUnsub(); MSG.thUnsub = null; }
+  OL.blk = new Map(); OL.inbox = []; MSG.all = []; MSG.dm = []; MSG.wall = []; MSG.th = []; MSG.rdW = 0;
+}
 function startLobby(){
   stopLobby();
   if (!FB || !me || !profile || !profile.username) return;
+  watchBlocks(); watchMe(); watchNt();
   setTimeout(startMsgs, 0);
   const { F, db } = FB, col = c => F.collection(db, c);
   const err = e => console.warn('online', e);
   OL.subs.push(F.onSnapshot(F.collection(db, 'users', me.uid, 'friends'), s => {
-    OL.friends = s.docs.map(d => { const f = { id:d.id, ...d.data() }; const un = OL.pres[d.id] && OL.pres[d.id].name; if (un) f.name = un; return f; }).sort((a,b) => (a.name||'').localeCompare(b.name||'', 'tr'));   // v216: güncel isim
-    watchFriendRooms(); renderLobby(); renderFriends(); if (OL.room) renderRoom(); pingOnline(); watchBlocks(); watchMe(); watchNt(); setTimeout(() => { refreshPres(true); countOnline(); }, 600);
+    OL.friends = s.docs.map(d => { const f = { ...d.data(), id:d.id }; const un = OL.pres[d.id] && OL.pres[d.id].name; if (un) f.name = un; return f; }).sort((a,b) => String(a.name||'').localeCompare(String(b.name||''), 'tr'));   // v216: güncel isim
+    watchFriendRooms(); renderLobby(); renderFriends(); if (OL.room) renderRoom(); pingOnline(); setTimeout(() => { refreshPres(true); countOnline(); }, 600);
   }, err));
-  OL.subs.push(F.onSnapshot(F.query(col('friendReqs'), F.where('to', '==', me.uid)), s => { OL.inReqs = s.docs.map(d => ({ id:d.id, ...d.data() })).filter(x => !isBlk(x.from)); renderLobby(); renderFriends(); }, err));
-  OL.subs.push(F.onSnapshot(F.query(col('friendReqs'), F.where('from', '==', me.uid)), s => { OL.outReqs = s.docs.map(d => ({ id:d.id, ...d.data() })); renderFriends(); if (OL.room) renderRoom(); }, err));
+  OL.subs.push(F.onSnapshot(F.query(col('friendReqs'), F.where('to', '==', me.uid)), s => { OL.inReqs = s.docs.map(d => ({ ...d.data(), id:d.id })).filter(x => !isBlk(x.from)); renderLobby(); renderFriends(); }, err));
+  OL.subs.push(F.onSnapshot(F.query(col('friendReqs'), F.where('from', '==', me.uid)), s => { OL.outReqs = s.docs.map(d => ({ ...d.data(), id:d.id })); renderFriends(); if (OL.room) renderRoom(); }, err));
   OL.subs.push(F.onSnapshot(F.query(col('invites'), F.where('to', '==', me.uid)), s => {
-    OL.invites = s.docs.map(d => ({ id:d.id, ...d.data() })).filter(x => !isBlk(x.from) && (x.at || 0) > Date.now() - 3 * 3600e3).sort((a,b) => b.at - a.at);
+    OL.invites = s.docs.map(d => ({ ...d.data(), id:d.id })).filter(x => !isBlk(x.from) && (x.at || 0) > Date.now() - 3 * 3600e3).sort((a,b) => b.at - a.at);
     renderLobby();
     const fresh = OL.invites.find(x => x.at > Date.now() - 15e3 && !OL.seen?.has(x.id + x.at));
     OL.seen = OL.seen || new Set(); OL.invites.forEach(x => OL.seen.add(x.id + x.at));
@@ -4443,7 +4518,7 @@ function watchFriendRooms(){
   for (let i = 0; i < ids.length; i += 30) parts.push(ids.slice(i, i + 30));
   const got = {};
   parts.forEach((p, i) => OL.roomSubs.push(F.onSnapshot(F.query(F.collection(db, 'rooms'), F.where('status', '==', 'wait'), F.where('host', 'in', p)), s => {
-    got[i] = s.docs.map(d => ({ id:d.id, ...d.data() })); OL.rooms = Object.values(got).flat(); renderLobby();
+    got[i] = s.docs.map(d => ({ ...d.data(), id:d.id })); OL.rooms = Object.values(got).flat(); renderLobby();
   }, e => console.warn('rooms', e))));
 }
 
@@ -4488,7 +4563,7 @@ async function frSearch(){
   const { F, db } = FB;
   try {
     const s = await F.getDocs(F.query(F.collection(db, 'users'), F.where('unameLower', '>=', q), F.where('unameLower', '<=', q + ''), F.limit(15)));
-    OL.lastRes = s.docs.map(d => ({ id:d.id, ...d.data() })).filter(u => u.id !== me.uid && u.username);
+    OL.lastRes = s.docs.map(d => ({ ...d.data(), id:d.id })).filter(u => u.id !== me.uid && u.username);
   } catch(e){ console.warn(e); OL.lastRes = []; }
   renderFriends();
 }
@@ -4571,6 +4646,7 @@ async function joinRoom(code, near, pin){
   if (OL.code) await leaveRoom(true);
   const { F, db } = FB, ref = F.doc(db, 'rooms', code);
   try {
+    if (pin){ const kr = F.doc(db, 'rooms', code, 'keys', me.uid), k = await F.getDoc(kr); await F.setDoc(kr, { pw:String(pin), n:((k.exists() && k.data().n) || 0) + 1 }); }   // kişi başına en çok 10 deneme (kurallar sayar)
     await F.runTransaction(db, async tx => {
       const s = await tx.get(ref);
       if (!s.exists()) throw new Error('none');
@@ -4578,7 +4654,7 @@ async function joinRoom(code, near, pin){
       if ((r.kicked || []).includes(me.uid)) throw new Error('kicked');
       if (r.players && r.players[me.uid]) return;
       const inv = (OL.invites || []).some(x => x.room === code);
-      if (r.lock && !inv && r.host !== me.uid){ if (!pin) throw new Error('needpin'); tx.set(F.doc(db, 'rooms', code, 'keys', me.uid), { pw:String(pin) }); }
+      if (r.lock && !inv && r.host !== me.uid){ if (!pin) throw new Error('needpin'); }
       if (r.status !== 'wait' && r.status !== 'play') throw new Error('started');
       if (Object.keys(r.players || {}).length >= (isTeam(r) ? 8 : 11)) throw new Error(isTeam(r) ? 'nospace' : 'full');
       let tj = isTeam(r) ? { team:teamFree(r) } : {};
@@ -4687,7 +4763,7 @@ function admRooms(){
   $('admBody').innerHTML = `<p class="s-note" style="text-align:center;padding:30px 0">Yükleniyor…</p>`;
   if (ADM.roomsUnsub) ADM.roomsUnsub();
   ADM.roomsUnsub = FB.F.onSnapshot(FB.F.query(FB.F.collection(FB.db, 'rooms'), FB.F.where('status', 'in', ['wait', 'play']), FB.F.limit(60)), sn => {
-    ADM.rooms = sn.docs.map(d => ({ id:d.id, ...d.data() })); if (admTab === 'rooms') renderAdmRooms();
+    ADM.rooms = sn.docs.map(d => ({ ...d.data(), id:d.id })); if (admTab === 'rooms') renderAdmRooms();
   }, e => { console.warn(e); $('admBody').innerHTML = '<p class="s-note">Odalar alınamadı.</p>'; });
 }
 function renderAdmRooms(){
@@ -4701,7 +4777,7 @@ function renderAdmRooms(){
       return `<section class="rg rm-card" data-rc="${escH(r.id)}">
         <div class="rg-head"><span class="grow"><b class="rg-name">🎮 ${escH(r.id)}</b><span class="st-chip ${play ? 'p' : 'w'}">${play ? 'Oyunda' : 'Bekliyor'}</span><span class="st-chip">${r.lang === 'az' ? '🇦🇿' : '🇹🇷'} ${t('sec', r.time || 15)}</span></span></div>
         ${play ? `<div class="rg-meta">Tur <b>${r.round || 0}/${r.rounds || '∞'}</b>${r.letter ? ` · harf <b>${escH(r.need || r.letter)}</b>` : ''}${r.turn ? ` · sıra <b>@${escH(pname2(r, r.turn))}</b>` : ''}</div>` : `<div class="rg-meta">Kurucu ${Math.round((now - seenOf(r)) / 60e3)} dk önce görüldü</div>`}
-        <div class="rm-ps">${ps.map(([u, p]) => `<div class="rm-p${play && r.phase === 'turn' && !alive.has(u) ? ' out' : ''}"><span class="grow" data-prof="${escH(u)}"><b>@${escH(p.name || '?')}</b>${u === r.host ? ' 👑' : ''}${roomMuteOf(r, u) ? ' 🔇' : ''}${play ? ` <small>${(r.scores || {})[u] || 0} puan</small>` : ''}</span><button class="abtn no" data-rk="${escH(u)}">At</button></div>`).join('')}</div>
+        <div class="rm-ps">${ps.map(([u, p]) => `<div class="rm-p${play && r.phase === 'turn' && !alive.has(u) ? ' out' : ''}"><span class="grow" data-prof="${escH(u)}"><b>@${escH(p.name || '?')}</b>${u === r.host ? ' 👑' : ''}${roomMuteOf(r, u) ? ' 🔇' : ''}${play ? ` <small>${+(r.scores || {})[u] || 0} puan</small>` : ''}</span><button class="abtn no" data-rk="${escH(u)}">At</button></div>`).join('')}</div>
         <div class="adm-row c2"><button class="abtn" data-rchat>💬 Sohbet</button><button class="abtn no" data-rclose>🗑 Odayı kapat</button></div>
         <div class="rm-chat" ${open.has(r.id) ? '' : 'hidden'}></div></section>`; }).join('') : '<p class="s-note" style="text-align:center;padding:20px 0">Şu an açık oda yok.</p>');
   if ($('rmStale')) $('rmStale').onclick = async () => { for (const r of stale) await FB.F.deleteDoc(FB.F.doc(FB.db, 'rooms', r.id)).catch(() => {}); toast(stale.length + ' oda temizlendi'); };
@@ -4713,7 +4789,7 @@ function renderAdmRooms(){
       try { await FB.F.deleteDoc(FB.F.doc(FB.db, 'rooms', code)); logMod('closeroom', '', '', { room:code }); toast(code + ' kapatıldı'); } catch(_){ toast('Kapatılamadı'); } };
     const ch = sec.querySelector('.rm-chat'), load = async () => {
       try { const sn = await FB.F.getDocs(FB.F.query(FB.F.collection(FB.db, 'rooms', code, 'chat'), FB.F.orderBy('at', 'desc'), FB.F.limit(30)));
-        const L = sn.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => a.at - b.at);
+        const L = sn.docs.map(d => ({ ...d.data(), id:d.id })).sort((a, b) => a.at - b.at);
         ch.innerHTML = L.length ? L.map(m => `<div class="rl-item"><div class="rl-top"><b>@${escH(m.fromName || '?')}</b><a class="del" data-cdel="${escH(m.id)}" data-cby="${escH(m.from)}" data-cbn="${escH(m.fromName || '')}">sil</a></div><p class="rl-txt">${escH(m.text)}</p><small>${fmtT(m.at)}</small></div>`).join('') : '<p class="s-note">Sohbet boş.</p>';
         ch.querySelectorAll('[data-cdel]').forEach(a => a.onclick = async () => { try { await FB.F.deleteDoc(FB.F.doc(FB.db, 'rooms', code, 'chat', a.dataset.cdel)); logMod('delmsg', a.dataset.cby, a.dataset.cbn, { room:code }); a.closest('.rl-item').remove(); } catch(_){ toast('Silinemedi'); } });
       } catch(e){ ch.innerHTML = '<p class="s-note">Sohbet alınamadı.</p>'; } };
@@ -4723,13 +4799,13 @@ function renderAdmRooms(){
 }
 document.addEventListener('click', async e => { const a = e.target.closest('[data-rcdel]'); if (!a || !isAdminUser || !OL.code) return;
   const m = (MSG.rc || []).find(x => x.id === a.dataset.rcdel);
-  try { await FB.F.deleteDoc(FB.F.doc(FB.db, 'rooms', OL.code, 'chat', a.dataset.rcdel)); if (m) logMod('delmsg', m.from, m.fromName || '', { room:OL.code }); } catch(_){ toast(t('netErr')); } });
+  try { await FB.F.deleteDoc(FB.F.doc(FB.db, 'rooms', OL.code, (MSG.rc.find(x => x.id === a.dataset.rcdel) || {}).ch || 'chat', a.dataset.rcdel)); if (m) logMod('delmsg', m.from, m.fromName || '', { room:OL.code }); } catch(_){ toast(t('netErr')); } });
 
 /* Cezalar */
 async function admPen(){
   loading(); const { F, db } = FB, now = F.Timestamp.fromDate(new Date()); let ban = [], mute = [];
-  try { ban = (await F.getDocs(F.query(F.collection(db, 'users'), F.where('bannedUntil', '>', now), F.limit(100)))).docs.map(d => ({ id:d.id, ...d.data() })); } catch(e){ console.warn(e); }
-  try { mute = (await F.getDocs(F.query(F.collection(db, 'users'), F.where('mutedUntil', '>', now), F.limit(100)))).docs.map(d => ({ id:d.id, ...d.data() })); } catch(e){ console.warn(e); }
+  try { ban = (await F.getDocs(F.query(F.collection(db, 'users'), F.where('bannedUntil', '>', now), F.limit(100)))).docs.map(d => ({ ...d.data(), id:d.id })); } catch(e){ console.warn(e); }
+  try { mute = (await F.getDocs(F.query(F.collection(db, 'users'), F.where('mutedUntil', '>', now), F.limit(100)))).docs.map(d => ({ ...d.data(), id:d.id })); } catch(e){ console.warn(e); }
   if (admTab !== 'pen') return;
   const row = (u, kind) => { const end = kind === 'ban' ? banEnd(u) : muteEnd(u), inf = kind === 'ban' && end >= FOREVER;
     return `<div class="pen-row"><span class="grow" data-prof="${escH(u.id)}"><b>@${escH(u.username || '?')}</b><small>${inf ? 'Kalıcı' : 'Bitiş: ' + new Date(end).toLocaleString(LOC(), { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + ' · ' + leftTxt(end) + ' kaldı'}</small></span><button class="abtn ok" data-pen="${kind}" data-u="${escH(u.id)}" data-n="${escH(u.username || '')}">Kaldır</button></div>`; };
@@ -4786,14 +4862,17 @@ $('maintLocal').onclick = () => { maintLocalOk = true; $('maintBox').hidden = tr
 OL.events = [];
 async function loadEvents(){
   if (!FB || !me) return;
-  try { OL.events = (await FB.F.getDocs(FB.F.query(FB.F.collection(FB.db, 'events'), FB.F.orderBy('startAt', 'desc'), FB.F.limit(30)))).docs.map(d => ({ id:d.id, ...d.data() })); } catch(e){ console.warn(e); }
-  renderEvents();
+  try { OL.events = (await FB.F.getDocs(FB.F.query(FB.F.collection(FB.db, 'events'), FB.F.orderBy('startAt', 'desc'), FB.F.limit(30)))).docs.map(d => ({ ...d.data(), id:d.id })); } catch(e){ console.warn(e); }
+  renderEvents(); olSave();
 }
 function evState(e){ const n = Date.now(); return n < e.startAt ? 'soon' : n <= e.endAt ? 'live' : 'past'; }
 function cdTxt(ms){ const m = Math.max(0, Math.round(ms / 60e3)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60; return d ? ot('cdDH', d, h) : h ? ot('cdHM', h, mm) : ot('cdM', mm); }
 function evCard(e){ const st = evState(e);
   return `<button class="ev-card k-${e.type || 'ev'} st-${st}" data-ev="${escH(e.id)}"><span class="ev-ic">${e.type === 'tour' ? '🏆' : '🎉'}</span><span class="grow"><small>${ot(e.type === 'tour' ? 'evTour' : 'evEvent')} · ${st === 'live' ? '🔴 ' + ot('evLive') : st === 'soon' ? '⏳ ' + ot('evIn', cdTxt(e.startAt - Date.now())) : ot('evDone')}</small><b>${escH(e.title)}</b>
     ${e.prize ? `<small>🎁 ${escH(e.prize)}</small>` : ''}${e.winnerName ? `<small>🥇 ${ot('evWinner')}: @${escH(e.winnerName)}</small>` : ''}</span><span class="chev">›</span></button>`; }
+/* Şampiyon ve etkinlik kutuları son bilinen hâliyle hemen çizilir; yenisi gelince sayfa zıplamaz */
+function olCache(){ if (olCache.ok) return; olCache.ok = 1; try { const c = JSON.parse(localStorage.getItem('iz-olc') || 'null'); if (!c) return; if (!OL.events || !OL.events.length) OL.events = c.ev || []; const P = perInfo(); ['w', 'm', 'lw', 'lm'].forEach((k, i) => { if (!CH[k] && c.k === P.w.key + P.m.key) CH[k] = c.ch[i]; }); } catch(_){} }
+function olSave(){ try { const P = perInfo(); localStorage.setItem('iz-olc', JSON.stringify({ k:P.w.key + P.m.key, ev:(OL.events || []).slice(0, 10), ch:[CH.w, CH.m, CH.lw, CH.lm] })); } catch(_){} }
 function renderEvents(){
   const el = $('olEvents'); if (!el) return;
   const L = OL.events.filter(e => e.endAt > Date.now() - 3 * 864e5).sort((a, b) => a.startAt - b.startAt);
@@ -4808,7 +4887,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-ev
 $('evBox').addEventListener('click', e => { if (e.target === $('evBox') || e.target.closest('[data-evx]')) $('evBox').classList.remove('show'); });
 const dtl = ms => { if (!ms) return ''; const d = new Date(ms - new Date().getTimezoneOffset() * 60e3); return d.toISOString().slice(0, 16); };
 async function admEv(edit){
-  loading(); try { ADM.events = (await FB.F.getDocs(FB.F.query(FB.F.collection(FB.db, 'events'), FB.F.orderBy('startAt', 'desc'), FB.F.limit(50)))).docs.map(d => ({ id:d.id, ...d.data() })); } catch(e){ console.warn(e); ADM.events = []; }
+  loading(); try { ADM.events = (await FB.F.getDocs(FB.F.query(FB.F.collection(FB.db, 'events'), FB.F.orderBy('startAt', 'desc'), FB.F.limit(50)))).docs.map(d => ({ ...d.data(), id:d.id })); } catch(e){ console.warn(e); ADM.events = []; }
   if (admTab !== 'ev') return;
   const e = edit ? ADM.events.find(x => x.id === edit) || {} : {};
   $('admBody').innerHTML = box(edit ? '✏️ Etkinliği düzenle' : '➕ Yeni etkinlik / turnuva', `
@@ -4881,12 +4960,12 @@ function watchNt(){
   let first1 = true, first2 = true;
   OL.ntSubs.push(F.onSnapshot(F.query(F.collection(db, 'users', me.uid, 'inbox'), F.orderBy('at', 'desc'), F.limit(40)), s => {
     const prev = new Set(OL.inbox.map(x => x.id));
-    OL.inbox = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => b.at - a.at); ntBadges(); if ($('ntBox').classList.contains('show')) renderNt();
+    OL.inbox = s.docs.map(d => ({ ...d.data(), id:d.id })).sort((a, b) => b.at - a.at); ntBadges(); if ($('ntBox').classList.contains('show')) renderNt();
     const fresh = OL.inbox.find(x => !x.read && !prev.has(x.id) && (first1 ? Date.now() - x.at < 7 * 864e5 : true));
     if (fresh) ntPopup('me', fresh); first1 = false;
   }, e => console.warn('inbox', e)));
   OL.ntSubs.push(F.onSnapshot(F.query(F.collection(db, 'announcements'), F.orderBy('at', 'desc'), F.limit(20)), s => {
-    OL.ann = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => b.at - a.at); ntBadges(); if ($('ntBox').classList.contains('show')) renderNt();
+    OL.ann = s.docs.map(d => ({ ...d.data(), id:d.id })).sort((a, b) => b.at - a.at); ntBadges(); if ($('ntBox').classList.contains('show')) renderNt();
     const a = OL.ann[0], key = 'iz-ann-pop';
     let shown = 0; try { shown = +localStorage.getItem(key) || 0; } catch(_){}
     if (a && a.by !== me.uid && a.at > shown && a.at > ntSeenAnn() && Date.now() - a.at < 7 * 864e5){ try { localStorage.setItem(key, a.at); } catch(_){} ntPopup('ann', a); }
@@ -5097,6 +5176,12 @@ const trtNow = () => new Date(Date.now() + TZ);
 function wkKey(d){ const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
   const y0 = Date.UTC(t.getUTCFullYear(), 0, 1); return 'w' + t.getUTCFullYear() + '-' + String(Math.ceil(((t - y0) / 864e5 + 1) / 7)).padStart(2, '0'); }
 const moKey = d => 'm' + d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+/* Hesabın açıldığı günden bugüne bütün hafta ve ay sıralamalarının anahtarları (hesap silmede kullanılır; en çok 2 yıl) */
+function oldBoardKeys(created){
+  const now = trtNow(), ms = created && created.toMillis ? created.toMillis() : +created || 0, from = Math.max(ms - 8 * 864e5, Date.now() - 740 * 864e5), K = new Set();
+  for (let d = +now; d > from; d -= 864e5){ const x = new Date(d); K.add(wkKey(x)); K.add(moKey(x)); }
+  return [...K];
+}
 function perInfo(){
   const d = trtNow(), y = d.getUTCFullYear(), m = d.getUTCMonth(), dd = d.getUTCDate(), dw = (d.getUTCDay() + 6) % 7;
   const wS = Date.UTC(y, m, dd - dw) - TZ, mS = Date.UTC(y, m, 1) - TZ, pmS = Date.UTC(y, m - 1, 1) - TZ;
@@ -5142,19 +5227,19 @@ const CH = { w:null, m:null, lw:null, lm:null, cache:new Map() };
 async function ensureChamp(kind, P){
   const { F, db } = FB, ref = F.doc(db, 'champs', P.key);
   let c = await F.getDoc(ref);
-  if (!c.exists()){
+  if (!c.exists() || (P.end < Date.now() && !ensureChamp['k' + P.key])){ ensureChamp['k' + P.key] = 1;
     try { const s = await F.getDocs(F.query(F.collection(db, 'boards', P.key, 'u'), F.orderBy('pts', 'desc'), F.limit(1)));
-      if (s.docs.length){ const b = s.docs[0].data();
+      if (s.docs.length && !(c.exists() && (c.data().pts || 0) >= (s.docs[0].data().pts || 0))){ const b = s.docs[0].data();
         await F.setDoc(ref, { uid:s.docs[0].id, name:b.name || '?', photo:b.photo || '', pts:b.pts || 0, games:b.games || 0, kind, per:P.key, start:P.start, end:P.end, at:Date.now() });
         c = await F.getDoc(ref); } } catch(e){ console.warn('champ', e); }
   }
   return c.exists() ? c.data() : null;
 }
-async function topOf(key, n){ const { F, db } = FB; const s = await F.getDocs(F.query(F.collection(db, 'boards', key, 'u'), F.orderBy('pts', 'desc'), F.limit(n))); return s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => (b.pts || 0) - (a.pts || 0)).slice(0, n); }
+async function topOf(key, n){ const { F, db } = FB; const s = await F.getDocs(F.query(F.collection(db, 'boards', key, 'u'), F.orderBy('pts', 'desc'), F.limit(n))); return s.docs.map(d => ({ ...d.data(), id:d.id })).sort((a, b) => (b.pts || 0) - (a.pts || 0)).slice(0, n); }
 async function loadChamps(){
   if (!FB || !me || !profile) return; const P = perInfo();
   try { [CH.w, CH.m, CH.lw, CH.lm] = await Promise.all([ensureChamp('w', P.pw), ensureChamp('m', P.pm), topOf(P.w.key, 1).then(a => a[0] || null), topOf(P.m.key, 1).then(a => a[0] || null)]); } catch(e){ console.warn('champs', e); }
-  renderChamps();
+  renderChamps(); olSave();
 }
 function renderChamps(){
   const el = $('olChamps'); if (!el) return; const P = perInfo();
@@ -5193,7 +5278,7 @@ async function recordBoard(r){
   const pts = Math.min(1000, Math.max(0, Math.round(sc[me.uid] || 0))), top = Math.max(...Object.values(sc).map(Number));
   const tA = isTeam(r) ? teamTot(r, 'a') : 0, tB = isTeam(r) ? teamTot(r, 'b') : 0, wT = tA === tB ? '' : tA > tB ? 'a' : 'b';
   const win = isTeam(r) ? (wT && teamOf(r, me.uid) === wT ? 1 : 0) : (pts > 0 && pts === top ? 1 : 0);
-  const { F, db } = FB, P = perInfo(), mine = myCard();
+  const { F, db } = FB, P = perInfo(), mine = myCard(), rcode = OL.code;
   const playMs = Math.max(0, Math.min(3 * 3600e3, srvNow() - (r.startAt || srvNow())));
   F.updateDoc(F.doc(db, 'users', me.uid), { 'stats.pts':F.increment(pts), 'stats.wins':F.increment(win) }).catch(e => console.warn('stats', e));
   statPlay({ games:1, rounds:Math.max(0, +r.round || 0), ms:playMs, team:isTeam(r) }, 'on');
@@ -5206,8 +5291,8 @@ async function recordBoard(r){
     try { await F.runTransaction(db, async tx => {
       const s = await tx.get(ref);
       if (s.exists()){ const d = s.data(); if (d.lastGid === r.gid) return;
-        tx.update(ref, { pts:(d.pts || 0) + pts, games:(d.games || 0) + 1, wins:(d.wins || 0) + win, lastGid:r.gid, name:mine.name, photo:mine.photo || '', at:Date.now() }); }
-      else tx.set(ref, { name:mine.name, photo:mine.photo || '', pts, games:1, wins:win, lastGid:r.gid, at:Date.now() });
+        tx.update(ref, { pts:(d.pts || 0) + pts, games:(d.games || 0) + 1, wins:(d.wins || 0) + win, lastGid:r.gid, room:rcode, name:mine.name, photo:mine.photo || '', at:Date.now() }); }
+      else tx.set(ref, { name:mine.name, photo:mine.photo || '', pts, games:1, wins:win, lastGid:r.gid, room:rcode, at:Date.now() });
     }); } catch(e){ console.warn('board', e); }
   }
 }
@@ -5235,7 +5320,7 @@ async function openCups(uid, nm, mine){
 async function myCupCount(){ const l = await cupsOf(me.uid); if ($('setCupN')) $('setCupN').textContent = l.length || ''; }
 async function admChamp(){
   loading(); const { F, db } = FB, P = perInfo(); let all = [];
-  try { const s = await F.getDocs(F.query(F.collection(db, 'champs'), F.orderBy('end', 'desc'), F.limit(200))); all = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => (b.end || 0) - (a.end || 0)); } catch(e){ console.warn(e); }
+  try { const s = await F.getDocs(F.query(F.collection(db, 'champs'), F.orderBy('end', 'desc'), F.limit(200))); all = s.docs.map(d => ({ ...d.data(), id:d.id })).sort((a, b) => (b.end || 0) - (a.end || 0)); } catch(e){ console.warn(e); }
   let tw = [], tm = []; try { [tw, tm] = await Promise.all([topOf(P.w.key, 10), topOf(P.m.key, 10)]); } catch(_){}
   if (admTab !== 'champ') return;
   const cnt = {}; all.forEach(x => { const c = cnt[x.uid] = cnt[x.uid] || { name:x.name, w:0, m:0 }; c[x.kind]++; });
@@ -5376,7 +5461,7 @@ async function loadRepCount(){ if (!$('repCnt')) return; try { const c = await F
 const RR = { abuse:'Küfür / hakaret', photo:'Uygunsuz fotoğraf', spam:'Spam / rahatsız etme', cheat:'Hile', other:'Diğer' };
 async function admRep(){
   loading(); const { F, db } = FB; let rows = [];
-  try { const sn = await F.getDocs(F.query(F.collection(db, 'reports'), F.orderBy('at', 'desc'), F.limit(400))); rows = sn.docs.map(d => ({ id:d.id, ...d.data() })); }
+  try { const sn = await F.getDocs(F.query(F.collection(db, 'reports'), F.orderBy('at', 'desc'), F.limit(400))); rows = sn.docs.map(d => ({ ...d.data(), id:d.id })); }
   catch(e){ console.warn(e); $('admBody').innerHTML = `<p class="s-note">Şikayetler alınamadı.</p>`; return; }
   if (admTab !== 'rep') return;
   const M30 = Date.now() - 30 * 864e5, G = new Map();
@@ -5581,7 +5666,7 @@ const roomAlive = r => Math.max(r.hostSeen || 0, r.turnAt || 0, r.startAt || 0) 
 async function loadAllRooms(){
   if (!FB || !me || !isOpen('onlinePage') || document.hidden) return;
   try { const s = await FB.F.getDocs(FB.F.query(FB.F.collection(FB.db, 'rooms'), FB.F.where('status', 'in', ['wait', 'play']), FB.F.limit(60)));
-    OL.allRooms = s.docs.map(d => ({ id:d.id, ...d.data() })).filter(roomAlive); } catch(e){ console.warn('allrooms', e); return; }
+    OL.allRooms = s.docs.map(d => ({ ...d.data(), id:d.id })).filter(roomAlive); } catch(e){ console.warn('allrooms', e); return; }
   renderNow();
 }
 function renderNow(){
@@ -5607,7 +5692,7 @@ async function loadLobby(force){
   if (!force && Date.now() - (OL.lobT || 0) < 30e3) return; OL.lobT = Date.now();
   try { const s = await FB.F.getDocs(FB.F.query(FB.F.collection(FB.db, 'users'), FB.F.where('lastSeen', '>', Date.now() - 150e3), FB.F.limit(40)));
     const fr = fid(), now = Date.now();
-    OL.lobby = s.docs.map(d => ({ id:d.id, ...d.data() })).filter(u => u.id !== me.uid && u.username && !u.invFriendsOnly && !isBlk(u.id) && !fr.has(u.id) && !(u.inRoom && (u.inRoomAt || 0) > now - 3 * 60e3) && !(u.bannedUntil && (u.bannedUntil.toMillis ? u.bannedUntil.toMillis() : u.bannedUntil) > now));
+    OL.lobby = s.docs.map(d => ({ ...d.data(), id:d.id })).filter(u => u.id !== me.uid && u.username && !u.invFriendsOnly && !isBlk(u.id) && !fr.has(u.id) && !(u.inRoom && (u.inRoomAt || 0) > now - 3 * 60e3) && !(u.bannedUntil && (u.bannedUntil.toMillis ? u.bannedUntil.toMillis() : u.bannedUntil) > now));
   } catch(e){ console.warn('lobby', e); OL.lobby = []; }
   if (OL.room) invRefresh();
 }
@@ -6095,7 +6180,7 @@ function renderGame(){
   if (isTeam(r)){ const curU = r.phase === 'turn' ? r.turn : r.phase === 'spin' ? r.spinner : null, ct = curU ? teamOf(r, curU) : 'a', tt = ct === 'b' ? ['b', 'a'] : ['a', 'b'];
     shown = []; tt.forEach(t => { const ms = order.filter(u => teamOf(r, u) === t), ci = ms.indexOf(curU); shown.push('#' + t); (ci > 0 ? ms.slice(ci).concat(ms.slice(0, ci)) : ms).forEach(u => shown.push(u)); }); }
   { const psH = shown.map((u, k) => { if (u[0] === '#'){ const t = u.slice(1); return `<span class="og-th t-${t}"><b>${escH(teamLbl(r, t))}</b><i>${teamTot(r, t)}</i></span>`; } const p = r.players[u], out = r.phase === 'turn' && !alive.has(u), cur = (r.phase === 'turn' && r.turn === u) || (r.phase === 'spin' && r.spinner === u);
-    return `<span class="og-p${cur ? ' cur' : ''}${out ? ' out' : ''}"${many ? ` style="z-index:${20 - k}"` : ''}>${avOf(p.name, p.photo)}<b ${u !== me.uid ? `data-prof="${escH(u)}"` : `data-badge="${escH(u)}"`}>${u === r.host ? '👑 ' : ''}${u === me.uid ? escH(youL) : escH(p.name)}</b><i>${(r.scores || {})[u] || 0}</i>${r.host === me.uid && u !== me.uid && !many ? `<button class="og-kick" data-gk="${escH(u)}" aria-label="${ot('kick')}">✕</button>` : ''}</span>`; }).join('') + (more ? `<span class="og-p og-more" style="z-index:1"><b>+${more}</b></span>` : '');   // v199: oyuncu listesi sadece değişince yeniden çizilir (fotoğraf her saniye yeniden yüklenip yanıp sönmesin)
+    return `<span class="og-p${cur ? ' cur' : ''}${out ? ' out' : ''}"${many ? ` style="z-index:${20 - k}"` : ''}>${avOf(p.name, p.photo)}<b ${u !== me.uid ? `data-prof="${escH(u)}"` : `data-badge="${escH(u)}"`}>${u === r.host ? '👑 ' : ''}${u === me.uid ? escH(youL) : escH(p.name)}</b><i>${+(r.scores || {})[u] || 0}</i>${r.host === me.uid && u !== me.uid && !many ? `<button class="og-kick" data-gk="${escH(u)}" aria-label="${ot('kick')}">✕</button>` : ''}</span>`; }).join('') + (more ? `<span class="og-p og-more" style="z-index:1"><b>+${more}</b></span>` : '');   // v199: oyuncu listesi sadece değişince yeniden çizilir (fotoğraf her saniye yeniden yüklenip yanıp sönmesin)
     const pse = $('ogPs'); if (pse._h !== psH){ pse._h = psH; pcolFix(pse, () => { pse.innerHTML = psH; }); } }
   const names = r.names || [];
   const ogLH = names.map(n => n.s === 'out'
@@ -6140,10 +6225,10 @@ function renderGame(){
     if (isTeam(r)){ const A = teamTot(r, 'a'), B = teamTot(r, 'b'), w = A === B ? '' : A > B ? 'a' : 'b', sc = r.scores || {};
       const col = (t, T) => { const ms = rank.filter(u => teamOf(r, u) === t);
         return `<div class="tcol t-${t}${w === t ? ' win' : ''}"><div class="tch"><span class="ti">${TEAM_IC[t]}</span><b>${escH(teamName(r, t))}</b><i>${T}</i></div>${w === t ? `<div class="twon">🏆 ${escH(ot('tWonG', teamName(r, t)).replace(/^🏆\s*/, ''))}</div>` : ''}
-          ${ms.map(u => `<div class="tpl"><span>@${escH(pname2(r, u))}</span><i>${sc[u] || 0}</i></div>`).join('')}</div>`; };
+          ${ms.map(u => `<div class="tpl"><span>@${escH(pname2(r, u))}</span><i>${+sc[u] || 0}</i></div>`).join('')}</div>`; };
       endC = `<div class="og-end og-tend2"><b>🏁 ${ot('ogEnd')}</b><div class="tw2">${w ? '🏆 ' + escH(ot('tWonG', teamLbl(r, w)).replace(/^🏆\s*/, '')) : escH(ot('tTie'))}</div><div class="tcols">${col('a', A)}${col('b', B)}</div></div>`;
     } else
-    endC = `<div class="og-end"><b>🏁 ${ot('ogEnd')}</b>${tH}${rank.map((u, i) => `<div class="og-rank"><span>${['🥇','🥈','🥉'][i] || (i + 1) + '.'}</span><b>@${escH(pname2(r, u))}</b>${isTeam(r) ? `<small class="t-tag t-${teamOf(r, u)}">${TEAM_IC[teamOf(r, u)]}</small>` : ''}<i>${(r.scores || {})[u] || 0} ${ot('pts')}</i></div>`).join('')}</div>`;
+    endC = `<div class="og-end"><b>🏁 ${ot('ogEnd')}</b>${tH}${rank.map((u, i) => `<div class="og-rank"><span>${['🥇','🥈','🥉'][i] || (i + 1) + '.'}</span><b>@${escH(pname2(r, u))}</b>${isTeam(r) ? `<small class="t-tag t-${teamOf(r, u)}">${TEAM_IC[teamOf(r, u)]}</small>` : ''}<i>${+(r.scores || {})[u] || 0} ${ot('pts')}</i></div>`).join('')}</div>`;
     const endA = (r.host === me.uid ? `<button class="btn mic" id="ogAgain">🔁 ${ot('ogAgain')}</button>` : `<p class="s-note" style="text-align:center">${ot('ogWaitAgain', pname2(r, r.host))}</p>`)
       + `<button class="btn ghost sm" id="ogShare" style="margin-top:8px">📤 ${ot('ogShare')}</button>`;
     st = `<span class="og-pill og-endp" id="ogEndPill" role="button">🏁 ${ot('ogEnd')} · ${ot('endSee')}</span>`; acts = ogRow(true);
@@ -6230,6 +6315,9 @@ async function pushSupported(){ try { return !!(FB && FB.M && 'Notification' in 
 async function pushToken(){
   if (!me || !(await pushSupported())) return;
   try {
+    if (dropPush.run) await Promise.race([dropPush.run, new Promise(r => setTimeout(r, 5000))]);
+    let drop = ''; try { drop = localStorage.getItem('iz-push-drop') || ''; } catch(_){}
+    if (drop){ await killTok(); try { localStorage.removeItem('iz-push-tok'); } catch(_){} }   // önceki hesabın kaydı iptal edilemezse hata verir, yenisi yazılmaz
     const reg = await navigator.serviceWorker.ready;
     const tok = await FB.M.getToken(FB.M.getMessaging(FB.app), { serviceWorkerRegistration:reg });
     if (!tok) return;
@@ -6240,10 +6328,20 @@ async function pushToken(){
     pushOK = true; plog('🔑 bu telefonun bildirim kaydı tamam' + (last && last !== tok ? ' (yenilendi)' : ''));
   } catch(e){ console.warn('push token', e); plog('⚠️ bildirim kaydı yapılamadı: ' + (e && e.message || e)); }
 }
+/* Çıkışta bu telefonun bildirim kaydını sil: eski hesabın mesajları bu telefona gelmesin (internet yoksa çıkış beklemez) */
+async function killTok(){ await FB.M.deleteToken(FB.M.getMessaging(FB.app)); try { localStorage.removeItem('iz-push-drop'); } catch(_){} }
+async function dropPush(){
+  let tok = ''; try { tok = localStorage.getItem('iz-push-tok') || ''; } catch(_){}
+  if (!tok || !me) return;
+  try { localStorage.setItem('iz-push-drop', '1'); } catch(_){}   // iptal bitene kadar bu telefona yeni kayıt yazılmaz (internetsiz çıkış)
+  const uid = me.uid, go = async () => { await FB.F.deleteDoc(FB.F.doc(FB.db, 'users', uid, 'tokens', tok)); try { if (localStorage.getItem('iz-push-tok') === tok) localStorage.removeItem('iz-push-tok'); } catch(_){} };
+  dropPush.run = Promise.allSettled([go(), killTok()]);
+  await Promise.race([dropPush.run, new Promise(r => setTimeout(r, 4000))]);
+}
 async function pushInit(){
   const show = 'Notification' in window && me && profile && Notification.permission !== 'granted';
   $('pushCard').classList.toggle('show', !!show);
-  if (me && FB && FB.M && 'Notification' in window && Notification.permission === 'granted' && !(await pushSupported())) plog('⚠️ bu tarayıcı arka plan bildirimini desteklemiyor');
+  if (me && FB && FB.M && 'Notification' in window && Notification.permission === 'granted' && !(await pushSupported())) plog('⚠️ bu telefonda arka plan bildirimi yok');
   if (me && FB && FB.M && (await pushSupported()) && me && Notification.permission === 'granted' && !pushOK) pushToken();
 }
 /* v223: mesaj bildirimleri kendiliğinden açılsın — girişten sonra ekrana ilk dokunuşta izin sorulur (tarayıcı izni sadece dokunuşla sorabiliyor) */
@@ -6317,7 +6415,10 @@ $('testDm').onclick = async () => {
   } catch(e){ toast('Hata: ' + (e && e.message || e)); }
 };
 /* v202: bildirimdeki "Cevapla / Okundu" düğmeleri uygulamanın dilinde çıksın */
-function uiToSw(){ try { caches.open('iz-meta').then(c => { c.put('./__ui', new Response(settings.ui === 'az' ? 'az' : 'tr')); if (PUSH.url) c.put('./__push', new Response(PUSH.url)); }).catch(() => {}); } catch(_){} }   // v204: bildirimden cevap için bildirim sunucusunun adresi de
+function uiToSw(){
+  // Uygulamada: bildirimden cevap yazabilmek için giriş bilgisi yalnız uygulamanın kendi alanına verilir; çıkışta silinir
+  if (window.YEREL){ if (fbReady) YEREL.cagir('oturum', me ? { uid:me.uid, yenile:me.refreshToken || '', anahtar:FB_CFG.apiKey, proje:FB_CFG.projectId, sunucu:PUSH.url || '', dil:settings.ui } : { dil:settings.ui }).catch(() => {}); return; }
+  try { caches.open('iz-meta').then(c => { c.put('./__ui', new Response(settings.ui === 'az' ? 'az' : 'tr')); if (PUSH.url) c.put('./__push', new Response(PUSH.url)); }).catch(() => {}); } catch(_){} }   // v204: bildirimden cevap için bildirim sunucusunun adresi de
 uiToSw(); document.addEventListener('visibilitychange', () => { if (document.hidden) uiToSw(); });
 
 /* ---------- Arkadaşlar her yerden + uygulamayı paylaş ---------- */
@@ -6347,7 +6448,7 @@ function shareVidLoad(){
 /* paylaşım düğmesine basınca bekletmemek için video önceden (bir kez) telefona alınır */
 if (navigator.canShare) setTimeout(() => { try { shareVidLoad(); } catch(_){} }, 6000);
 async function shareApp(){
-  const url = location.origin + location.pathname, text = ot('shareAppText');
+  const url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'indir.html', text = ot('shareAppText');   // v226: davet linki indirme sayfasına gider (Android → APK, iPhone → web oyunu)
   const vidNote = settings.ui === 'az' ? '📲 Telefona necə yükləmək olar: videoya bax 👇' : '📲 Telefonuna nasıl yüklenir: videoyu izle 👇';
   const full = text + '\n' + url + '\n\n' + vidNote;
   try {
@@ -6387,11 +6488,26 @@ $('delGo').onclick = async () => {
     fr.forEach(d => { ops.push(F.doc(db, 'users', uid, 'friends', d.id)); ops.push(F.doc(db, 'users', d.id, 'friends', uid)); });
     const tk = await F.getDocs(F.collection(db, 'users', uid, 'tokens')); tk.forEach(d => ops.push(d.ref));
     const bl = await F.getDocs(F.collection(db, 'users', uid, 'blocked')); bl.forEach(d => ops.push(d.ref));
-    try { (await F.getDocs(F.collection(db, 'users', uid, 'inbox'))).forEach(d => ops.push(d.ref)); } catch(_){}
     ops.push(F.doc(db, 'avatars', uid));
-    try { const P = perInfo(); ops.push(F.doc(db, 'boards', P.w.key, 'u', uid), F.doc(db, 'boards', P.m.key, 'u', uid));
-      (await F.getDocs(F.query(F.collection(db, 'champs'), F.where('uid', '==', uid)))).forEach(d => ops.push(d.ref));
-      (await F.getDocs(F.query(F.collection(db, 'global'), F.where('from', '==', uid)))).forEach(d => ops.push(d.ref)); } catch(e){ console.warn(e); }
+    // v227: özel mesajlar karşı tarafta da silinir ("herkesten sil" ile aynı yol). Biri silinemezse hesap silme durmaz.
+    try {
+      for (const c of (await F.getDocs(F.query(F.collection(db, 'dms'), F.where('members', 'array-contains', uid)))).docs) try {
+        const ms = (await F.getDocs(F.query(F.collection(db, 'dms', c.id, 'msgs'), F.where('from', '==', uid)))).docs.filter(d => !d.data().del);
+        for (let i = 0; i < ms.length; i += 400){ const b = F.writeBatch(db);
+          ms.slice(i, i + 400).forEach(d => b.update(d.ref, { del:true, text:'', audio:F.deleteField(), img:F.deleteField(), loc:F.deleteField(), rep:F.deleteField(), rx:F.deleteField() })); await b.commit(); }
+        if ((c.data().last || {}).from === uid) await F.setDoc(c.ref, { members:c.data().members, last:{ t:'🚫 ' + dmx('deleted'), from:uid, at:c.data().last.at || Date.now() } }, { merge:true });
+        await F.updateDoc(c.ref, new F.FieldPath('names', uid), F.deleteField(), new F.FieldPath('photos', uid), F.deleteField()).catch(e => console.warn('sohbet adı', e && e.code));
+      } catch(e){ console.warn('özel mesaj silme', c.id, e); }
+    } catch(e){ console.warn('özel mesaj silme', e); }
+    // Her kayıt tek başına silinir: birine izin çıkmazsa ötekiler ve hesap silme durmaz
+    const soft = ref => F.deleteDoc(ref).then(() => 1, e => { console.warn('silinemedi', ref.path, e && e.code); return 0; });
+    const softQ = async q => { try { await Promise.all((await F.getDocs(q)).docs.map(d => soft(d.ref))); } catch(e){ console.warn('silme sorgusu', e && e.code); } };
+    const wl = await F.getDocs(F.query(F.collection(db, 'users', uid, 'wall'), F.where('from', '==', uid))).then(q => q.docs.map(d => d.id), () => []);   // aynı yazı arkadaş duvarlarında aynı kimlikle durur
+    await Promise.all([ softQ(F.collection(db, 'users', uid, 'inbox')), softQ(F.collection(db, 'users', uid, 'wall')),
+      ...['champs', 'feedback', 'suggestions', 'reports'].map(c => softQ(F.query(F.collection(db, c), F.where('uid', '==', uid)))),
+      softQ(F.query(F.collection(db, 'global'), F.where('from', '==', uid))),
+      ...fr.docs.flatMap(d => [softQ(F.query(F.collection(db, 'users', d.id, 'wall'), F.where('from', '==', uid))), ...wl.map(w => soft(F.doc(db, 'users', d.id, 'wall', w)))]),
+      ...oldBoardKeys(profile && profile.createdAt).map(k => soft(F.doc(db, 'boards', k, 'u', uid))) ]);
     for (const fld of ['from', 'to']){ const q = await F.getDocs(F.query(F.collection(db, 'friendReqs'), F.where(fld, '==', uid))); q.forEach(d => ops.push(d.ref)); }
     for (const fld of ['from', 'to']){ const q = await F.getDocs(F.query(F.collection(db, 'invites'), F.where(fld, '==', uid))); q.forEach(d => ops.push(d.ref)); }
     if (profile && profile.unameLower) ops.push(F.doc(db, 'usernames', profile.unameLower));
@@ -6414,7 +6530,7 @@ function watchMyFb(){
   if (myFbUnsub){ myFbUnsub(); myFbUnsub = null; }
   if (!FB || !me){ $('fbMine').innerHTML = ''; return; }
   myFbUnsub = FB.F.onSnapshot(FB.F.query(FB.F.collection(FB.db, 'feedback'), FB.F.where('uid', '==', me.uid)), s => {
-    const rows = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => ((b.createdAt && b.createdAt.toMillis && b.createdAt.toMillis()) || 0) - ((a.createdAt && a.createdAt.toMillis && a.createdAt.toMillis()) || 0)).slice(0, 5);
+    const rows = s.docs.map(d => ({ ...d.data(), id:d.id })).sort((a, b) => ((b.createdAt && b.createdAt.toMillis && b.createdAt.toMillis()) || 0) - ((a.createdAt && a.createdAt.toMillis && a.createdAt.toMillis()) || 0)).slice(0, 5);
     OL.fbRows = rows; renderMyFb();
   }, e => console.warn('myfb', e));
 }
@@ -6428,6 +6544,13 @@ function renderMyFb(){
 }
 /* ===================== MESAJLAŞMA ===================== */
 const EMOJI = ['😀','😂','🤣','😍','😎','🤔','😮','😢','😡','👍','👏','🙏','❤️','🔥','🎉','💯','👋','✅'];
+/* Güvenlik: ileri tarihli kayıt okundu işaretini kilitlemesin, dev metin telefonu yormasın. Mesaj gizlenmez; saati şaşan telefonun yazdığı da görünür */
+const FIRST = new Map();
+const cutMsg = x => {
+  if (x.text != null) x.text = String(x.text).slice(0, 1000);
+  x._at = Number.isFinite(x.at) ? x.at : 0; x.at = x._at;
+  if (x._at > Date.now()){ if (!FIRST.has(x.id)) FIRST.set(x.id, Date.now()); x.at = FIRST.get(x.id); }
+  return x; };
 const MSG = { all:[], dm:[], wall:[], tab:'dm', peer:null, thUnsub:null, th:[], rc:[], rcUnsub:null, rcSeen:0, rcOpen:false };
 const pairId = (a, b) => [a, b].sort().join('_');
 const fmtT = ms => { if (!ms) return ''; const d = new Date(ms), n = new Date(); const same = d.toDateString() === n.toDateString();
@@ -6459,15 +6582,15 @@ document.addEventListener('submit', e => {
 function startMsgs(){
   const { F, db } = FB;
   OL.subs.push(F.onSnapshot(F.query(F.collection(db, 'dms'), F.where('members', 'array-contains', me.uid)), s => {
-    MSG.dm = s.docs.map(d => ({ id:d.id, ...d.data() })).filter(x => x.last && !(x.members || []).some(isBlk)).sort((a, b) => (b.last.at || 0) - (a.last.at || 0)); msgBadges();
+    MSG.dm = s.docs.map(d => ({ ...d.data(), id:d.id })).filter(x => x.last && !(x.members || []).some(isBlk)).sort((a, b) => (b.last.at || 0) - (a.last.at || 0)); msgBadges();
     if (isOpen('msgPage') && MSG.tab === 'dm') renderMsg();
   }, e => console.warn('dms', e)));
   OL.subs.push(F.onSnapshot(F.query(F.collection(db, 'users', me.uid, 'wall'), F.orderBy('at', 'desc'), F.limit(60)), s => {
-    MSG.wall = s.docs.map(d => ({ id:d.id, ...d.data() })).filter(x => !isBlk(x.from)).sort((a, b) => b.at - a.at); msgBadges();
+    MSG.wall = s.docs.map(d => cutMsg({ ...d.data(), id:d.id })).filter(x => !isBlk(x.from)).sort((a, b) => b._at - a._at); msgBadges();
     if (isOpen('msgPage') && MSG.tab === 'wall'){ renderMsg(); markWallRead(); }
   }, e => console.warn('wall', e)));
   OL.subs.push(F.onSnapshot(F.query(F.collection(db, 'global'), F.orderBy('at', 'desc'), F.limit(80)), s => {
-    MSG.all = s.docs.map(d => ({ id:d.id, ...d.data() })).filter(x => !isBlk(x.from)).sort((a, b) => a.at - b.at); msgBadges();
+    MSG.all = s.docs.map(d => cutMsg({ ...d.data(), id:d.id })).filter(x => !isBlk(x.from)).sort((a, b) => a._at - b._at); msgBadges();
     if (isOpen('msgPage') && MSG.tab === 'all'){ renderAll(); markAllRead(); }
   }, e => console.warn('global', e)));
 }
@@ -6486,7 +6609,8 @@ function renderAll(){
 async function sendAll(text){
   const now = Date.now(); if (now - (sendAll.t || 0) < 5000){ toast(ot('allSlow')); $('allIn').value = text; return; } sendAll.t = now;
   const mine = myCard();
-  try { await FB.F.addDoc(FB.F.collection(FB.db, 'global'), { from:me.uid, fromName:mine.name, fromPhoto:mine.photo || '', text:text.slice(0, 300), at:now }); }
+  try { const { F, db } = FB, b = F.writeBatch(db); b.set(F.doc(F.collection(db, 'global')), { from:me.uid, fromName:mine.name, fromPhoto:mine.photo || '', text:text.slice(0, 300), at:now });
+    b.update(F.doc(db, 'users', me.uid), { gAt:F.serverTimestamp() }); await b.commit(); }
   catch(e){ console.warn(e); toast(t('netErr')); }
 }
 function markWallRead(){ const top = MSG.wall[0]; if (top){ try { localStorage.setItem('iz-wall-' + me.uid, top.at); } catch(_){} } msgBadges(); }
@@ -6533,7 +6657,7 @@ function dockBuild(){
   document.body.insertAdjacentHTML('beforeend', `<div class="mdock" id="mDock" hidden><div class="mshade" id="mShade"></div>
     <div class="mpanel" id="mPanel"><div class="mhd">💬 <b>${ot('msgTitleD')}</b><span class="mseg" id="mSeg"><button data-f="all" class="on">${ot('dockAll')}</button><button data-f="p">${ot('offTagP')}</button><button data-f="f">${ot('offTagF')}</button><button data-f="g">${ot('offTagG')}</button></span><button class="mdn" id="mDn" aria-label="kapat">⌄</button></div>
       <div class="bubbles" id="mList"></div>${composer('dockIn', ot('offChatPh'), ot('sendName'))}</div>
-    <button class="mbar" id="mBar" type="button"><span class="mic">💬</span><span class="mtx"><span class="mtg" id="mTg"></span><span class="mln" id="mLn"></span></span><span class="mnb" id="mNb"></span><span class="mup">⌃</span></button></div>`);
+    <button class="mbar" id="mBar" type="button"><span class="mbal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-5l-4.5 3.6V17H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Z"/><path d="M8 9h8M8 12.5h5"/></svg></span><span class="mtx"><span class="mtg" id="mTg"></span><span class="mln" id="mLn"></span></span><span class="mnb" id="mNb"></span><span class="mup">⌃</span></button></div>`);
   $('mBar').onclick = () => dockOpen(!DOCK.open);
   $('mDn').onclick = () => dockOpen(false); $('mShade').onclick = () => dockOpen(false);
   $('mSeg').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; DOCK.f = b.dataset.f; $('mSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('mList')._h = ''; dockRender(); };
@@ -6553,8 +6677,9 @@ function dockWanted(){
   return true;
 }
 function dockRender(){
-  dockBuild(); const want = dockWanted();
-  if (want !== DOCK.vis){ DOCK.vis = want; $('mDock').hidden = !want; document.body.classList.toggle('has-dock', want); if (!want) dockOpen(false); }
+  dockBuild(); const want = dockWanted(); let yer = !!(me && profile && profile.username) || !!(ACC_LOAD && ACC && ACC.name); try { if (maintOn()) yer = false; } catch(_){}
+  document.body.classList.toggle('dock-yer', yer);
+  if (want !== DOCK.vis){ DOCK.vis = want; $('mDock').hidden = !want; if (!want) dockOpen(false); }
   if (!want) return;
   const all = recentFeed(), last = all[all.length - 1], un = (me ? dmUnread() + wallUnread() : 0);
   const tag = { g:ot('offTagG'), f:ot('offTagF'), p:ot('offTagP') };
@@ -6567,8 +6692,8 @@ function dockRender(){
 setInterval(() => { if (document.hidden) return; try { dockRender(); } catch(_){} }, 1500);
 function msgBadges(){
   try { renderOffChat(); } catch(_){} try { dockRender(); } catch(_){}
-  const a = me ? dmUnread() : 0, b = me ? wallUnread() : 0, c = me ? allUnread() : 0;
-  ['homeMsgN', 'setMsgN'].forEach(id => { if ($(id)) $(id).textContent = (a + b) || (c ? '•' : ''); });
+  const a = me ? dmUnread() : 0, b = me ? wallUnread() : 0, c = me ? allUnread() : 0, n = a + b + c;
+  ['homeMsgN', 'setMsgN'].forEach(id => { if ($(id)) $(id).textContent = n ? (n > 99 ? '99+' : n) : ''; });
   if ($('msgSegAll')) $('msgSegAll').textContent = c ? (c > 99 ? '99+' : c) : '';
   if ($('msgSegDm')) $('msgSegDm').textContent = a || ''; if ($('msgSegWall')) $('msgSegWall').textContent = b || '';
 }
@@ -6630,9 +6755,9 @@ function openChat(uid){
   const { F, db } = FB, pid = pairId(me.uid, uid);
   MSG.rdW = 0;
   MSG.thUnsub = F.onSnapshot(F.query(F.collection(db, 'dms', pid, 'msgs'), F.orderBy('at', 'desc'), F.limit(80)), { includeMetadataChanges:true }, s => {
-    MSG.th = s.docs.map(d => ({ id:d.id, ...d.data(), _p:d.metadata.hasPendingWrites })).sort((a, b) => a.at - b.at); renderThread();
+    MSG.th = s.docs.map(d => cutMsg({ ...d.data(), id:d.id, _p:d.metadata.hasPendingWrites })).sort((a, b) => a._at - b._at); renderThread();
     // v210: okundu bilgisi sadece yeni mesaj gelince yazılır; değer en az son mesajın zamanı olur (telefon saatleri farklı olsa da mavi tik şaşmaz)
-    const lastAt = MSG.th.length ? MSG.th[MSG.th.length - 1].at : 0;
+    const lastAt = MSG.th.length ? MSG.th[MSG.th.length - 1]._at : 0;
     if (isOpen('chatPage') && !document.hidden && (lastAt > (MSG.rdW || 0) || !MSG.rdW)){ MSG.rdW = Math.max(1, lastAt);
       F.setDoc(F.doc(db, 'dms', pid), { members:[me.uid, uid].sort(), read:{ [me.uid]:Math.max(Date.now(), lastAt) }, dlv:{ [me.uid]:Math.max(Date.now(), lastAt) } }, { merge:true }).catch(() => {}); }
   }, e => { console.warn('thread', e); renderThread(); });
@@ -6656,7 +6781,9 @@ async function sendDm(text, audio, img, loc){
     const mref = F.doc(F.collection(db, 'dms', pid, 'msgs'));
     const rq = MSG.reply; if (rq) try { dmReplyClear(); } catch(_){}
     b.set(mref, { from:me.uid, text, at, ...(audio ? { audio } : {}), ...(img ? { img } : {}), ...(loc ? { loc } : {}), ...(rq ? { rep:rq } : {}) });   // v211: yanıtlanan mesajın kısa alıntısı   // v207: sesli mesaj (ses, mesajın içinde saklanır)
-    b.set(F.doc(db, 'dms', pid), { members:[me.uid, f.id].sort(), names:{ [me.uid]:mine.name, [f.id]:f.name }, photos:{ [me.uid]:mine.photo || '', [f.id]:f.photo || '' },
+    const cv = (MSG.dm || []).find(c => c.id === pid) || {}, his = k => (cv[k] || {})[f.id] != null;   // karşı tarafın adını ve fotoğrafını kendisi günceller
+    let hn = ''; if (!his('names')){ const u = await F.getDoc(F.doc(db, 'users', f.id)); hn = (u.exists() && u.data().username) || ''; }
+    b.set(F.doc(db, 'dms', pid), { members:[me.uid, f.id].sort(), names:{ [me.uid]:mine.name, ...(hn ? { [f.id]:hn } : {}) }, photos:{ [me.uid]:mine.photo || '', ...(his('photos') ? {} : { [f.id]:f.photo || '' }) },
       last:{ t:text.slice(0, 80), from:me.uid, at }, read:{ [me.uid]:at } }, { merge:true });
     await b.commit(); notify('dm', 'dms/' + pid + '/msgs/' + mref.id, true).then(r => plog('📤 mesaj bildirimi: ' + (r && typeof r.sent === 'number' ? (r.sent ? 'karşı tarafın ' + r.sent + ' cihazına gönderildi' : 'karşı tarafın kayıtlı cihazı yok (0) — bildirimi açması gerek') : 'sunucu cevabı: ' + JSON.stringify(r).slice(0, 120))));
   } catch(e){ console.warn(e); toast(t('netErr')); }
@@ -6667,15 +6794,22 @@ $('chatPage').querySelector('[data-close]').addEventListener('click', () => { if
 function startRoomChat(code){
   stopRoomChat(); MSG.rc = []; MSG.rcSeen = Date.now();
   const { F, db } = FB;
-  MSG.rcUnsub = F.onSnapshot(F.query(F.collection(db, 'rooms', code, 'chat'), F.orderBy('at', 'desc'), F.limit(60)), s => {
-    MSG.rc = s.docs.map(d => ({ id:d.id, ...d.data() })).filter(x => !isBlk(x.from)).sort((a, b) => a.at - b.at); renderRoomChat();
-  }, e => console.warn('roomchat', e));
+  const got = {}, subs = [], tm = { cur:'' };
+  const sub = ch => F.onSnapshot(F.query(F.collection(db, 'rooms', code, ch), F.orderBy('at', 'desc'), F.limit(60)), s => {
+    got[ch] = s.docs.map(d => ({ ...cutMsg({ ...d.data(), id:d.id }), ch }));
+    MSG.rc = Object.values(got).flat().filter(x => !isBlk(x.from)).sort((a, b) => a._at - b._at); renderRoomChat();
+  }, e => console.warn('roomchat', ch, e));
+  // Takım sohbeti ayrı yerde durur: rakip takımın yazdığı bu telefona hiç inmez
+  MSG.rcTeam = () => { const r = OL.room, t = isTeam(r) && r.players && r.players[me.uid] ? teamOf(r, me.uid) : ''; if (t === tm.cur) return; if (tm.un) tm.un(); if (tm.cur) delete got['chat_' + tm.cur]; tm.cur = t; tm.un = t ? sub('chat_' + t) : null; };
+  subs.push(sub('chat')); MSG.rcTeam();
+  MSG.rcUnsub = () => { subs.forEach(u => u()); if (tm.un) tm.un(); MSG.rcTeam = null; };
   renderRoomChat();
 }
 function stopRoomChat(){ if (MSG.rcUnsub){ MSG.rcUnsub(); MSG.rcUnsub = null; } MSG.rc = []; MSG.rcOpen = false; if ($('rmChat')) $('rmChat').innerHTML = ''; }
 document.addEventListener('focusin', e => { if (e.target && (e.target.id === 'rcIn' || e.target.id === 'offIn' || e.target.id === 'dockIn')){ const rc = e.target.closest('.rc, .mpanel'); if (rc){ clearTimeout(rc._eo); rc.classList.add('emo-on'); } } });
 document.addEventListener('focusout', e => { if (e.target && (e.target.id === 'rcIn' || e.target.id === 'offIn' || e.target.id === 'dockIn')){ const rc = e.target.closest('.rc, .mpanel'); if (rc) rc._eo = setTimeout(() => rc.classList.remove('emo-on'), 350); } });
 function renderRoomChat(){
+  if (MSG.rcTeam) MSG.rcTeam();
   const box = $('rmChat'); if (!box || !OL.code) return;
   if (MSG.rcOpen) MSG.rcSeen = Date.now();
   const RC = MSG.rc.filter(rcVisible), un = RC.filter(m => m.from !== me.uid && m.at > MSG.rcSeen).length;
@@ -6706,12 +6840,12 @@ function rcCut(){ const l = $('rcList'); if (!l) return; const on = $('roomPage'
 /* Takım modunda oda sohbeti: oyuncular sadece kendi takımına yazar ve kendi takımını görür; oda kurucusu ve yönetici herkese yazar */
 function rcAll(){ const r = OL.room; return !isTeam(r) || r.host === me.uid || isAdminUser; }
 function rcVisible(m){ const r = OL.room; if (!isTeam(r) || !m.team || m.from === me.uid) return true; if (isAdminUser && !(r.players && r.players[me.uid])) return true; return m.team === teamOf(r, me.uid); }   // oyuncu olan herkes (kurucu ve yönetici dahil) sadece kendi takımını görür
-function rcTag(m){ const r = OL.room; if (!isTeam(r)) return ''; return m.team ? `<span class="rc-tg t-${m.team}">${TEAM_IC[m.team]} ${escH(teamName(r, m.team))}</span>` : `<span class="rc-tg all">📣 ${escH(ot('rcAllT'))}</span>`; }
+function rcTag(m){ const r = OL.room; if (!isTeam(r)) return ''; return m.team === 'a' || m.team === 'b' ? `<span class="rc-tg t-${m.team}">${TEAM_IC[m.team]} ${escH(teamName(r, m.team))}</span>` : `<span class="rc-tg all">📣 ${escH(ot('rcAllT'))}</span>`; }
 function rcPh(){ const r = OL.room; if (!isTeam(r)) return ot('msgPh'); if (!rcAll()) return ot('rcPhTeam', teamLbl(r, teamOf(r, me.uid))); const to = MSG.rcTo || 'all'; return to === 'all' ? ot('rcPhAll') : ot('rcPhTo', teamLbl(r, to)); }
 async function sendRoomChat(text){
   if (!OL.code) return;
   const { F, db } = FB, r = OL.room, to = MSG.rcTo || 'all', tm = !isTeam(r) ? {} : !rcAll() ? { team:teamOf(r, me.uid) } : to === 'all' ? {} : { team:to };
-  try { await F.addDoc(F.collection(db, 'rooms', OL.code, 'chat'), { from:me.uid, fromName:myCard().name, text:text.slice(0, 300), at:Date.now(), ...tm }); }
+  try { await F.addDoc(F.collection(db, 'rooms', OL.code, tm.team ? 'chat_' + tm.team : 'chat'), { from:me.uid, fromName:myCard().name, text:text.slice(0, 300), at:Date.now(), ...tm }); }
   catch(e){ console.warn(e); toast(t('netErr')); }
 }
 $('homeMsgs').onclick = () => openMsgs();
@@ -6770,16 +6904,16 @@ async function loadFbCount(){
 async function admFb(){
   loading();
   const { F, db } = FB; let rows = [];
-  try { const s = await F.getDocs(F.query(F.collection(db, 'feedback'), F.orderBy('createdAt', 'desc'), F.limit(60))); rows = s.docs.map(d => ({ id:d.id, ...d.data() })); }
+  try { const s = await F.getDocs(F.query(F.collection(db, 'feedback'), F.orderBy('createdAt', 'desc'), F.limit(60))); rows = s.docs.map(d => ({ ...d.data(), id:d.id })); }
   catch(e){ console.warn(e); $('admBody').innerHTML = `<p class="s-note">Bildirimler alınamadı.</p>`; return; }
   if (admTab !== 'fb') return;
   const nNew = rows.filter(r => r.status === 'new').length; $('fbCnt').textContent = nNew || '';
   const list = fbFilter === 'new' ? rows.filter(r => r.status === 'new') : rows;
   $('admBody').innerHTML = `<div class="seg" id="fbSeg" style="margin-bottom:12px"><button data-v="new" class="${fbFilter==='new'?'on':''}">Yeni (${nNew})</button><button data-v="all" class="${fbFilter==='all'?'on':''}">Tümü (${rows.length})</button></div>` +
     (list.length ? list.map(r => { const d = r.createdAt && r.createdAt.toDate ? r.createdAt.toDate().toLocaleString(LOC(), { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
-      return `<div class="fbi${r.status === 'new' ? ' new' : ''}" data-id="${r.id}"><div class="hd"><span class="grow"><b>@${escH(r.uname)}</b><small>${d}${r.status === 'new' ? ' · 🟢 yeni' : ' · okundu'}</small></span>
+      return `<div class="fbi${r.status === 'new' ? ' new' : ''}" data-id="${escH(r.id)}"><div class="hd"><span class="grow"><b>@${escH(r.uname)}</b><small>${d}${r.status === 'new' ? ' · 🟢 yeni' : ' · okundu'}</small></span>
         ${r.status === 'new' ? '<button class="abtn ok" data-read="1">✓ Okundu</button>' : '<button class="abtn" data-unread="1">Yeni yap</button>'}<button class="abtn no" data-del="1">Sil</button></div>
-        ${r.text ? `<p>${escH(r.text)}</p>` : ''}${(r.imgs || []).length ? `<div class="pics">${r.imgs.map(u => `<img src="${escH(u)}" alt="">`).join('')}</div>` : ''}
+        ${r.text ? `<p>${escH(r.text)}</p>` : ''}${(r.imgs || []).length ? `<div class="pics">${r.imgs.map(u => `<img src="${escH(safeImg(u))}" alt="">`).join('')}</div>` : ''}
         ${r.reply ? `<div class="rp"><small style="color:var(--muted)">💬 Cevabın${r.replySeen ? ' · görüldü ✓' : ''}</small><br>${escH(r.reply)}</div>` : ''}
         <div class="ainput"><input placeholder="${r.reply ? 'Cevabı değiştir…' : 'Cevap yaz…'}" maxlength="1000"><button class="abtn ok" data-reply="1">Gönder</button></div></div>`; }).join('')
       : `<p class="s-note" style="text-align:center;padding:20px">${fbFilter === 'new' ? 'Yeni bildirim yok.' : 'Hiç bildirim yok.'}</p>`);
@@ -6825,8 +6959,10 @@ function afterAuth(){
 
 /* ---------- Sayfa geçişleri ve geri tuşu ---------- */
 const isOpen = id => $(id).classList.contains('open');
-function openPage(id){ $(id).classList.add('open'); $(id).setAttribute('aria-hidden','false'); armBack(); if (id === 'roomPage') setTimeout(() => roomBeat(true), 50); }
-function closePage(id){ if (id === 'roomPage') sfxStop(); $(id).classList.remove('open'); $(id).setAttribute('aria-hidden','true'); if (id === 'roomPage') setTimeout(() => roomBeat(true), 50); }
+/* Mesaj satırı sayfa değişir değişmez gelir ya da gider (bir sonraki denetimi beklemez) */
+const dockNow = () => { try { dockRender(); } catch(_){} };
+function openPage(id){ $(id).classList.add('open'); dockNow(); try { dayGone(); } catch(_){} $(id).setAttribute('aria-hidden','false'); armBack(); if (id === 'roomPage') setTimeout(() => roomBeat(true), 50); }
+function closePage(id){ if (id === 'roomPage') sfxStop(); $(id).classList.remove('open'); dockNow(); $(id).setAttribute('aria-hidden','true'); if (id === 'roomPage') setTimeout(() => roomBeat(true), 50); }
 /* ---------- Günün cümlesi: her gün farklı bir açılış (günde bir kez) ---------- */
 const DAY_LINES = {
   tr:{ days:['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],
@@ -6854,12 +6990,14 @@ function showDayCard(force){
   const nm = profile && profile.username ? ` <span style="text-transform:none">@${escH(profile.username)}</span>` : '';
   $('dayBox').innerHTML = `<div class="day-card" id="dayCard"><small>${L.days[w]} · ${L.hi(d.getHours())}${nm}</small><p>${L.lines[w]}</p><button aria-label="Kapat" id="dayX">×</button></div>`;
   const close = () => { const c = $('dayCard'); if (!c) return; c.classList.add('out'); setTimeout(() => { $('dayBox').innerHTML = ''; }, 650); };
-  $('dayX').onclick = close; clearTimeout(showDayCard.t); showDayCard.t = setTimeout(close, 12000);
+  $('dayX').onclick = close; clearTimeout(showDayCard.t); showDayCard.t = setTimeout(() => { showDayCard.bitti = 1; if (navTop()) dayGone(); }, 12000);
 }
+/* Süresi dolan gün kartı göz önünde kapanıp ekranı oynatmaz; başka bir sayfa açılınca arkada sessizce kalkar */
+function dayGone(){ if (showDayCard.bitti && $('dayCard')) setTimeout(() => { if (navTop()) $('dayBox').innerHTML = ''; }, 400); }
 try { showDayCard(); } catch(e){ setTimeout(() => { try { showDayCard(); } catch(_){} }, 0); }   // hemen göster: sonradan belirip sayfayı kaydırmasın
 /* Arayüz dili değişince açık/çizilmiş her şeyi yeni dilde yeniden çiz */
 function relang(){
-  const fns = ['renderPbar','renderEx','renderOffInfo','renderAnn','renderLobby','renderFriends','renderEvents','renderChamps','renderInst','renderNow','renderAcct','renderMyFb','renderAll','renderMsg','renderThread','renderRoomChat'];
+  const fns = ['renderPbar','renderEx','renderOffInfo','renderAnn','renderLobby','renderFriends','renderEvents','renderChamps','renderInst','renderNow','renderAcct','renderMyFb','updRender','renderAll','renderMsg','renderThread','renderRoomChat'];
   fns.forEach(f => { try { if (typeof window[f] === 'function') window[f](); } catch(_){} });
   try { if (OL && OL.room) renderRoom(); } catch(_){}
   try { if (document.querySelector('#tut.show')) renderTut(); } catch(_){}
@@ -6878,7 +7016,7 @@ function navTop(){
   return $('home').classList.contains('hide') ? 'game' : null;
 }
 let backArmed = false;
-function armBack(){ if (!backArmed){ try { history.pushState({ iz:1 }, ''); backArmed = true; } catch(_){} } }
+function armBack(){ if (!backArmed && !window.YEREL){ try { history.pushState({ iz:1 }, ''); backArmed = true; } catch(_){} } }
 /* v221: geri tuşu katman katman — önce en üstteki küçük pencere, sonra sayfa, sonra oyun; hiçbir şey açık değilse uygulama kapanır */
 function backTop(){
   const vis = el => el && el.classList.contains('show');
@@ -6902,9 +7040,15 @@ function backTop(){
   if (top === 'game') return () => askCloseGame();
   return () => closePage(top);
 }
+/* Android uygulaması geri tuşunda bunu çağırır: kapatacak bir şey varsa kapatır (true), yoksa uygulama arka plana geçer */
+function uygulamaGeri(){ const f = backTop(); if (!f) return false; if (f !== 'hold') try { f(); } catch(_){} return true; }
 function backOpen(){ const r = backTop(); return !!r; }
+/* Sayfa ✕ ile kapanınca geri kaydı da kaldırılır: ana ekranda ilk geri basışı boşa gitmez, uygulama hemen kapanır */
+let backDrop = false;
+document.addEventListener('click', () => setTimeout(() => { if (backArmed && !backDrop && !backOpen()){ backDrop = true; history.back(); } }, 400), true);
 window.addEventListener('popstate', () => {
   backArmed = false;
+  if (backDrop){ backDrop = false; if (backOpen()) armBack(); return; }
   const f = backTop();
   if (f && f !== 'hold'){ try { f(); } catch(_){} }
   if (backOpen()) armBack();
@@ -6925,7 +7069,7 @@ function avHtml(){
   return me && profile && profile.username ? `<span class="av-ed" data-phpick role="button" tabindex="0" aria-label="${escH(ot('phT'))}">${av}<i class="cam">📷</i></span>` : av;
 }
 function renderAcct(){
-  if (ACC_LOAD && ACC && (!fbReady || (me && !(profile && profile.username)))){ if (ACC.html && $('acctCard').innerHTML !== ACC.html) $('acctCard').innerHTML = ACC.html; return; }
+  if (ACC_LOAD && ACC && (!fbReady || (me && !(profile && profile.username)))){ if (ACC.name && !$('acctCard').querySelector('.who')) $('acctCard').innerHTML = accView(ACC); return; }
   const esc = x => String(x || '').replace(/</g,'&lt;');
   let home, set;
   if (me && profile && profile.username){
@@ -6950,12 +7094,12 @@ function renderAcct(){
     set = `<div class="acct">${who}</div><div class="row"><button class="btn spin sm" id="setSign">${t('signIn')}</button></div><div class="menu"><button class="mrow" id="setShare"><span class="mi" style="--mc:#1f6fd1">📤</span><span class="mt">${t('shareApp')}<small>${t('shareMenuS')}</small></span><span class="chev">›</span></button></div>`;
   }
   $('acctCard').innerHTML = home; $('setAcct').innerHTML = set; try { renderInst(); } catch(_){}
-  try { if (me && profile && profile.username){ ACC = { uid:me.uid, html:home, admin:isAdminUser }; localStorage.setItem('iz-acct', JSON.stringify(ACC)); } else if (!me && fbReady){ ACC = null; localStorage.removeItem('iz-acct'); } } catch(_){}
+  try { if (me && profile && profile.username){ ACC = { uid:me.uid, name:profile.username, photo:avUrl(myPhoto()), admin:isAdminUser }; localStorage.setItem('iz-acct2', JSON.stringify(ACC)); } else if (!me && fbReady){ ACC = null; localStorage.removeItem('iz-acct2'); } } catch(_){}
   if ($('homeBell')) $('homeBell').hidden = !(me && profile && profile.username);
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   on('setAdmin', () => openAdmin()); on('setMsgs', () => openMsgs()); if (typeof msgBadges === 'function' && me) setTimeout(msgBadges, 0); on('setDel', () => openDel()); on('setPv', () => openPv()); on('setNt', () => openNt()); if (typeof ntBadges === 'function') setTimeout(ntBadges, 0); on('setCups', () => openCups(me.uid, profile.username, true)); if (me && profile) myCupCount(); on('setFriends', () => openFriends()); on('setShare', () => shareApp()); on('homeSign', () => openAuth()); on('setSign', () => openAuth());
   on('homeUname', () => openPage('unamePage')); on('setUname', () => { $('uName').value = profile && profile.username || ''; openPage('unamePage'); });
-  on('setOut', async () => { const b = $('setOut'); if (!b.dataset.sure){ b.dataset.sure = 1; b.classList.add('warn'); toast(t('outQ')); setTimeout(() => { delete b.dataset.sure; b.classList.remove('warn'); }, 3000); return; } try { await FB.U.signOut(FB.auth); toast(t('signOut')); } catch(_){} });
+  on('setOut', async () => { const b = $('setOut'); if (!b.dataset.sure){ b.dataset.sure = 1; b.classList.add('warn'); toast(t('outQ')); setTimeout(() => { delete b.dataset.sure; b.classList.remove('warn'); }, 3000); return; } try { await dropPush(); await FB.U.signOut(FB.auth); toast(t('signOut')); } catch(_){} });
   if (isOpen('onlinePage')) $('onlineMe').innerHTML = `${avHtml()}<span><b>@${esc(profile && profile.username)}</b><small>${esc(me && me.email)}</small></span>`;
 }
 function openAuth(){
@@ -6963,7 +7107,7 @@ function openAuth(){
   if (!FB){ toast(navigator.onLine ? t('working') : t('netErr')); return; }
   $('aMsg').textContent = ''; openPage('authPage');
 }
-function openOnline(){ if (maintBlock()) return; openPage('onlinePage'); renderAcct(); setTimeout(() => { countOnline(); loadAllRooms(); loadChamps(); loadEvents(); }, 0); if (!OL.subs.length) startLobby(); renderLobby(); if (FB) pushInit();
+function openOnline(){ if (maintBlock()) return; try { olCache(); renderEvents(); renderChamps(); } catch(_){} openPage('onlinePage'); renderAcct(); setTimeout(() => { countOnline(); loadAllRooms(); loadChamps(); loadEvents(); }, 0); if (!OL.subs.length) startLobby(); renderLobby(); if (FB) pushInit();
   if (linkRoom){ const c = linkRoom, lp = linkPin; linkRoom = null; linkPin = null; joinRoom(c, null, lp); } }
 $('goLocal').onclick = () => { hideHome(); armBack(); if (!current || roundOver) openPlayers(true); };
 $('goOnline').onclick = () => {
@@ -6994,6 +7138,19 @@ $('cbNo').onclick = () => $('closeBox').classList.remove('show');
 $('closeBox').onclick = e => { if (e.target.id === 'closeBox') $('closeBox').classList.remove('show'); };
 $('cbYes').onclick = () => { $('closeBox').classList.remove('show'); $('timeout').classList.remove('show'); $('sumModal').classList.remove('show'); resetSession(); clearOffPlayers(); showHome(); };
 
+/* ---------- v227: kullanım koşulları onayı (mesajlaşma olduğu için Google Play şartı) ---------- */
+const CONS = {
+  tr:['En az 13 yaşındayım. <a href="kosullar.html" target="_blank" rel="noopener">Kullanım koşullarını</a> ve <a href="gizlilik.html" target="_blank" rel="noopener">gizlilik politikasını</a> okudum, kabul ediyorum.', 'Devam etmek için önce koşulları kabul et.'],
+  az:['Ən azı 13 yaşım var. <a href="kosullar.html#az" target="_blank" rel="noopener">İstifadə şərtlərini</a> və <a href="gizlilik.html#az" target="_blank" rel="noopener">məxfilik siyasətini</a> oxudum, qəbul edirəm.', 'Davam etmək üçün əvvəlcə şərtləri qəbul et.'] };
+const consL = () => CONS[settings.ui === 'az' ? 'az' : 'tr'];
+function consDraw(){ $('aConsT').innerHTML = consL()[0]; try { $('aCons').checked = localStorage.getItem('iz-kosul') === '1'; } catch(_){} }
+function consOk(){
+  if ($('aCons').checked) return true;
+  $('aConsL').classList.add('eksik'); $('aMsg').className = 'amsg'; $('aMsg').textContent = consL()[1];
+  $('aConsL').scrollIntoView({ block:'center' }); return false;
+}
+$('aCons').onchange = e => { try { localStorage.setItem('iz-kosul', e.target.checked ? '1' : '0'); } catch(_){} if (e.target.checked){ $('aConsL').classList.remove('eksik'); $('aMsg').textContent = ''; } };
+
 /* ---------- Giriş / hesap oluştur ---------- */
 let authMode = 'in';
 function setAuthMode(m){
@@ -7010,7 +7167,7 @@ function authErr(e){
 }
 function busy(btn, on){ btn.disabled = on; btn.style.opacity = on ? .6 : ''; }
 $('authForm').onsubmit = async e => {
-  e.preventDefault(); if (!FB) return;
+  e.preventDefault(); if (!consOk() || !FB) return;
   const email = $('aEmail').value.trim(), pass = $('aPass').value;
   if (authMode === 'up' && pass !== $('aPass2').value){ $('aMsg').className = 'amsg'; $('aMsg').textContent = t('passMismatch'); return; }
   busy($('aSubmit'), true);
@@ -7021,7 +7178,7 @@ $('authForm').onsubmit = async e => {
   busy($('aSubmit'), false);
 };
 $('gSign').onclick = async () => {
-  if (!FB) return;
+  if (!consOk() || !FB) return;
   const prov = new FB.U.GoogleAuthProvider(); prov.setCustomParameters({ prompt:'select_account' });
   try { await FB.U.signInWithPopup(FB.auth, prov); }
   catch(err){
@@ -7403,7 +7560,7 @@ function hintSync(){
     if (pat.hidden === showP) pat.hidden = !showP;
     const { inp } = hintEls(), pr = showP ? (pat.offsetWidth + 100) + 'px' : ''; if (inp && inp.style.paddingRight !== pr) inp.style.setProperty('padding-right', pr, pr ? 'important' : ''); }
   if (!on) hintMenuClose();
-  try { admSug(c, on); } catch(_){}
+  try { admHint(c, on); } catch(_){}
 }
 function hintMenuClose(){ const m = $('hintMenu'); if (m) m.remove(); }
 function hintMenu(btn){
@@ -7463,7 +7620,7 @@ setInterval(() => { try { if (!ONL || !me) return; const r = OL.room; if (!r || 
   (r.names || []).forEach((n, i) => { if (n.s === 'out' && n.by === me.uid){ const k = r.gid + ':' + r.round + ':' + i; if (!STRK_OUT.has(k)){ STRK_OUT.add(k); strkHit('on:' + OL.code + ':' + r.gid + '|' + me.uid, 'bad'); } } }); } catch(_){} }, 700);
 /* v222: yalnız yöneticiye, yalnız online — sıra sendeyken yazı satırında soluk bir isim önerisi; satıra iki kez dokununca yazılır */
 var ADMS = { key:null, w:null, inp:null, ph0:'' };
-function admSug(c, on){
+function admHint(c, on){
   const { inp } = hintEls(); if (!inp) return;
   if (ONL && isAdminUser && on && c && c.need){
     if (!ADMS.inp){ ADMS.inp = inp; ADMS.ph0 = inp.placeholder || ''; }
@@ -7484,8 +7641,8 @@ document.addEventListener('pointerdown', e => {
 /* ===================== v207: Sesli mesaj (sadece özel mesajlar) =====================
    Dokun → kayıt başlar (en fazla 60 sn) → Gönder / İptal. Ses, mesajın içinde sıkıştırılmış olarak saklanır (ek ücret yok).
    Mikrofon her durumda hemen bırakılır: gönderince, iptal edince, sohbetten çıkınca ya da uygulama arka plana geçince. */
-const VMX = { tr:{ rec:'Kaydediliyor…', cancel:'İptal', send:'Gönder', lbl:'🎤 Sesli mesaj', short:'Kayıt çok kısa', big:'Ses kaydı çok büyük', deny:'Mikrofon izni verilmedi. Telefon ayarlarından Chrome / Harf Çarkı için mikrofonu aç.', nomic:'Mikrofon bulunamadı', busy:'Mikrofon başka bir uygulama tarafından kullanılıyor', fail:'Mikrofon açılamadı', nosup:'Bu telefonda ses kaydı desteklenmiyor', max:'1 dakika doldu, gönderiliyor' },
-              az:{ rec:'Yazılır…', cancel:'Ləğv et', send:'Göndər', lbl:'🎤 Səsli mesaj', short:'Yazı çox qısadır', big:'Səs yazısı çox böyükdür', deny:'Mikrofona icazə verilmədi. Telefon ayarlarından Chrome / Harf Çarkı üçün mikrofonu aç.', nomic:'Mikrofon tapılmadı', busy:'Mikrofon başqa tətbiq tərəfindən istifadə olunur', fail:'Mikrofon açılmadı', nosup:'Bu telefonda səs yazısı dəstəklənmir', max:'1 dəqiqə doldu, göndərilir' } };
+const VMX = { tr:{ rec:'Kaydediliyor…', cancel:'İptal', send:'Gönder', lbl:'🎤 Sesli mesaj', short:'Kayıt çok kısa', big:'Ses kaydı çok büyük', deny:'Mikrofon izni verilmedi. Telefon ayarlarından Harf Çarkı için mikrofonu aç.', nomic:'Mikrofon bulunamadı', busy:'Mikrofon başka bir uygulama tarafından kullanılıyor', fail:'Mikrofon açılamadı', nosup:'Bu telefonda ses kaydı desteklenmiyor', max:'1 dakika doldu, gönderiliyor' },
+              az:{ rec:'Yazılır…', cancel:'Ləğv et', send:'Göndər', lbl:'🎤 Səsli mesaj', short:'Yazı çox qısadır', big:'Səs yazısı çox böyükdür', deny:'Mikrofona icazə verilmədi. Telefon ayarlarından Harf Çarkı üçün mikrofonu aç.', nomic:'Mikrofon tapılmadı', busy:'Mikrofon başqa tətbiq tərəfindən istifadə olunur', fail:'Mikrofon açılmadı', nosup:'Bu telefonda səs yazısı dəstəklənmir', max:'1 dəqiqə doldu, göndərilir' } };
 const vmx = k => (VMX[settings.ui === 'az' ? 'az' : 'tr'] || VMX.tr)[k];
 const VM_MAX = 60000;
 const VM = { rec:null, stream:null, chunks:[], t0:0, timer:null, play:null, playKey:'' };
@@ -7656,8 +7813,8 @@ setInterval(tickRefresh, 1500);
 /* ===================== v211: Mesaja uzun bas → seç =====================
    Üst panel: ✕ · Yanıtla · Kopyala · Sil (sadece kendi mesajın, herkesten siler)
    Mesajın üstünde: tepki çubuğu ❤️ 👍 😂 😮 😢 (tekrar basınca tepki kalkar) */
-const DMX = { tr:{ loc:'Konum', locOpen:'Haritada aç', locGet:'Konum alınıyor…', locReady:'Konumun hazır', locDeny:'Konum izni verilmedi. Telefon ayarlarından Chrome / Harf Çarkı için konumu aç.', locOff:'Konum alınamadı. Telefonun konum (GPS) ayarı açık mı?', locSlow:'Konum alınamadı, tekrar dene', photo:'Fotoğraf', photoBig:'Fotoğraf çok büyük, başka bir fotoğraf dene', photoErr:'Fotoğraf açılamadı', cap:'Açıklama ekle…', you:'Sen', deleted:'Bu mesaj silindi', copied:'Kopyalandı', delQ:'Silmek için tekrar bas', voice:'🎤 Sesli mesaj', delFail:'Silinemedi', rxFail:'Tepki eklenemedi' },
-              az:{ loc:'Məkan', locOpen:'Xəritədə aç', locGet:'Məkan alınır…', locReady:'Məkanın hazırdır', locDeny:'Məkana icazə verilmədi. Telefon ayarlarından Chrome / Harf Çarkı üçün məkanı aç.', locOff:'Məkan alınmadı. Telefonun məkan (GPS) ayarı açıqdır?', locSlow:'Məkan alınmadı, yenidən yoxla', photo:'Şəkil', photoBig:'Şəkil çox böyükdür, başqa şəkil yoxla', photoErr:'Şəkil açılmadı', cap:'İzah əlavə et…', you:'Sən', deleted:'Bu mesaj silindi', copied:'Kopyalandı', delQ:'Silmək üçün yenidən bas', voice:'🎤 Səsli mesaj', delFail:'Silinmədi', rxFail:'Reaksiya əlavə olunmadı' } };
+const DMX = { tr:{ loc:'Konum', locOpen:'Haritada aç', locGet:'Konum alınıyor…', locReady:'Konumun hazır', locDeny:'Konum izni verilmedi. Telefon ayarlarından Harf Çarkı için konumu aç.', locOff:'Konum alınamadı. Telefonun konum (GPS) ayarı açık mı?', locSlow:'Konum alınamadı, tekrar dene', photo:'Fotoğraf', photoBig:'Fotoğraf çok büyük, başka bir fotoğraf dene', photoErr:'Fotoğraf açılamadı', cap:'Açıklama ekle…', you:'Sen', deleted:'Bu mesaj silindi', copied:'Kopyalandı', delQ:'Silmek için tekrar bas', voice:'🎤 Sesli mesaj', delFail:'Silinemedi', rxFail:'Tepki eklenemedi' },
+              az:{ loc:'Məkan', locOpen:'Xəritədə aç', locGet:'Məkan alınır…', locReady:'Məkanın hazırdır', locDeny:'Məkana icazə verilmədi. Telefon ayarlarından Harf Çarkı üçün məkanı aç.', locOff:'Məkan alınmadı. Telefonun məkan (GPS) ayarı açıqdır?', locSlow:'Məkan alınmadı, yenidən yoxla', photo:'Şəkil', photoBig:'Şəkil çox böyükdür, başqa şəkil yoxla', photoErr:'Şəkil açılmadı', cap:'İzah əlavə et…', you:'Sən', deleted:'Bu mesaj silindi', copied:'Kopyalandı', delQ:'Silmək üçün yenidən bas', voice:'🎤 Səsli mesaj', delFail:'Silinmədi', rxFail:'Reaksiya əlavə olunmadı' } };
 const dmx = k => (DMX[settings.ui === 'az' ? 'az' : 'tr'] || DMX.tr)[k];
 const RX = ['❤️', '👍', '😂', '😮', '😢'];
 const SEL = { id:null, t:0, delArm:0 };
@@ -7668,7 +7825,7 @@ const IC = {
   del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>' };
 const peerName = () => (MSG.peer && MSG.peer.name) || '';
 const msgById = id => MSG.th.find(x => x.id === id);
-function rxHtml(m){ const v = Object.values(m.rx || {}).filter(Boolean); if (!v.length) return ''; const c = {}; v.forEach(e => c[e] = (c[e] || 0) + 1);
+function rxHtml(m){ const v = Object.values(m.rx || {}).filter(e => RX.includes(e)); if (!v.length) return ''; const c = {}; v.forEach(e => c[e] = (c[e] || 0) + 1);
   return `<span class="rxs">${Object.entries(c).map(([e, n]) => e + (n > 1 ? `<i>${n}</i>` : '')).join('')}</span>`; }
 function dmBub(m){
   const mine = m.from === me.uid, id = escH(m.id || '');
@@ -7784,7 +7941,7 @@ function imgUrl(m){ const k = m.id || (m.from + '_' + m.at); if (IMGC[k]) return
     IMGC[k] = URL.createObjectURL(new Blob([u8], { type:m.img.m || 'image/jpeg' })); } catch(_){ IMGC[k] = 'data:' + (m.img.m || 'image/jpeg') + ';base64,' + m.img.d; }
   return IMGC[k]; }
 function imgCap(m){ const t = m.text || ''; return t.startsWith('📷 ') && t !== '📷 ' + dmx('photo') && t !== '📷 Fotoğraf' && t !== '📷 Şəkil' ? t.slice(3) : ''; }
-function imgHtml(m){ const w = m.img.w || 4, h = m.img.h || 3, cap = imgCap(m);
+function imgHtml(m){ const w = +m.img.w || 4, h = +m.img.h || 3, cap = imgCap(m);
   return `<img class="dimg" src="${imgUrl(m)}" alt="" style="aspect-ratio:${w}/${h}" data-full="1">${cap ? `<span class="icap">${msgTxt(cap)}</span>` : ''}`; }
 /* küçült + sıkıştır */
 async function imgShrink(file){
@@ -7861,6 +8018,65 @@ document.addEventListener('input', e => { if (e.target && e.target.id === 'dmIn'
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#chatList .locc'); if (a && SEL.id) e.preventDefault(); }, true);
 { const _oc = openChat; openChat = function(){ MSG.ploc = null; const r = _oc.apply(this, arguments); try { locAttach(); } catch(_){} return r; }; }
 { const _cp = closePage; closePage = function(id){ if (id === 'chatPage') try { dmLocClear(); } catch(_){} return _cp.apply(this, arguments); }; }
+</script>
+<script>
+/* ===================== v226: Ayarlar → Güncellemeler =====================
+   Otomatik açık: her açılışta en yeni sürüm (istersen yalnız Wi-Fi'de). Kapalı: telefondaki sürüm açılır.
+   "Güncellemeleri denetle": sunucudaki sürümü sorar; yeniyse "İndir ve kur" ile hemen kurulur. Ayar, arka plan dosyası (sw.js) okusun diye telefonun önbelleğine yazılır. */
+try { if (new URLSearchParams(location.search).get('app') === 'android') localStorage.setItem('iz-app', 'android'); } catch(_){}   // Android uygulamasının (APK) içinden açıldı
+var UPD = { cfg:null, st:'', v:null };
+const UPX = {
+  tr:{ h:'🔄 Güncellemeler', at:'Otomatik güncelle', asOn:'Yeni sürüm açılışta kendiliğinden gelir', asOff:'Kapalı: yeni sürüm sadece sen "İndir ve kur" deyince gelir',
+       wifi:'Yalnız Wi-Fi', all:'Wi-Fi + mobil veri', chk:'Güncellemeleri denetle', busy:'Denetleniyor…', up:v => `✅ En güncel sürümdesin (v${v})`, nw:(v, c) => `🆕 Yeni sürüm var: v${v} (şu an v${c})`,
+       go:'⬇️ İndir ve kur', inst:'Kuruluyor…', fail:'İnternete bağlanılamadı, sonra tekrar dene', done:'Kuruldu, yeniden açılıyor…' },
+  az:{ h:'🔄 Yeniləmələr', at:'Avtomatik yenilə', asOn:'Yeni versiya açılışda özü gəlir', asOff:'Bağlı: yeni versiya yalnız "Yüklə və qur" deyəndə gəlir',
+       wifi:'Yalnız Wi-Fi', all:'Wi-Fi + mobil internet', chk:'Yeniləmələri yoxla', busy:'Yoxlanılır…', up:v => `✅ Ən son versiyadasan (v${v})`, nw:(v, c) => `🆕 Yeni versiya var: v${v} (indi v${c})`,
+       go:'⬇️ Yüklə və qur', inst:'Qurulur…', fail:'İnternetə qoşulmaq olmadı, sonra yenə yoxla', done:'Quruldu, yenidən açılır…' } };
+const ux = k => (UPX[settings.ui === 'az' ? 'az' : 'tr'] || UPX.tr)[k];
+function updLoad(){ try { UPD.cfg = Object.assign({ auto:true, net:'all' }, JSON.parse(localStorage.getItem('iz-upd') || '{}')); } catch(_){ UPD.cfg = { auto:true, net:'all' }; } }
+function updSave(){ try { localStorage.setItem('iz-upd', JSON.stringify(UPD.cfg)); } catch(_){}
+  try { caches.open('iz-meta').then(c => c.put('./__upd', new Response(JSON.stringify(UPD.cfg), { headers:{ 'Content-Type':'application/json' } }))); } catch(_){} }
+function updRender(){
+  if (!UPD.cfg) updLoad(); const c = UPD.cfg;
+  $('updH').textContent = ux('h'); $('updAutoT').textContent = ux('at'); $('updAutoS').textContent = ux(c.auto ? 'asOn' : 'asOff');
+  $('updAuto').checked = !!c.auto; const nb = $('updNet').querySelectorAll('button'); nb[0].textContent = ux('wifi'); nb[1].textContent = ux('all');
+  segSet('updNet', c.net); $('updNet').classList.toggle('dis', !c.auto);
+  $('updChk').textContent = UPD.st === 'busy' ? ux('busy') : ux('chk'); $('updChk').disabled = UPD.st === 'busy' || UPD.st === 'inst';
+  $('updMsg').textContent = UPD.st === 'up' ? ux('up')(APP_V) : UPD.st === 'new' ? ux('nw')(UPD.v, APP_V) : UPD.st === 'fail' ? ux('fail') : UPD.st === 'inst' ? ux('inst') : UPD.st === 'done' ? ux('done') : '';
+  $('updGo').hidden = !(UPD.st === 'new' || UPD.st === 'inst'); $('updGo').textContent = UPD.st === 'inst' ? (UPD.pc ? '⬇️ %' + UPD.pc : ux('inst')) : ux('go'); $('updGo').disabled = UPD.st === 'inst';
+}
+$('updAuto').onchange = e => { UPD.cfg.auto = e.target.checked; updSave(); updRender(); };
+$('updNet').onclick = e => { const b = e.target.closest('button'); if (!b || !UPD.cfg.auto) return; UPD.cfg.net = b.dataset.v; updSave(); updRender(); };
+async function updCheck(){
+  UPD.st = 'busy'; updRender();
+  if (window.YEREL){ try { const s = await YEREL.cagir('surumBak'); UPD.v = s.oyun; UPD.ag = s.ag; UPD.st = s.yeni ? 'new' : 'up'; } catch(_){ UPD.st = 'fail'; } updRender(); return; }
+  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) reg.update().catch(() => {}); } catch(_){}
+  try { const r = await fetch('./index.html?updchk=' + Date.now(), { cache:'no-store' }); const tx = await r.text(), m = tx.match(/APP_V = '(\d+)'/);
+    if (!r.ok || !m) throw 0; UPD.v = m[1]; UPD.st = +m[1] > +APP_V ? 'new' : 'up'; }
+  catch(_){ UPD.st = 'fail'; }
+  updRender();
+}
+$('updChk').onclick = updCheck;
+$('updGo').onclick = async () => {
+  UPD.st = 'inst'; updRender();
+  if (window.YEREL){ try { await YEREL.cagir('surumKur'); UPD.st = 'new'; } catch(e){ UPD.st = e.code === 'izin' ? 'new' : 'fail'; if (e.code === 'izin') toast(settings.ui === 'az' ? 'Harf Çarkı üçün quraşdırma icazəsini aç, sonra yenə bas' : 'Harf Çarkı için yükleme iznini aç, sonra yeniden bas'); } UPD.pc = 0; updRender(); return; }
+  const fin = () => { UPD.st = 'done'; updRender(); setTimeout(() => location.reload(), 600); };
+  try { const sw = navigator.serviceWorker && navigator.serviceWorker.controller; if (!sw){ fin(); return; }
+    const t = setTimeout(() => { UPD.st = 'fail'; updRender(); }, 20000);
+    navigator.serviceWorker.addEventListener('message', function h(e){ if (!e.data) return;
+      if (e.data.iz === 'upd-done'){ clearTimeout(t); navigator.serviceWorker.removeEventListener('message', h); fin(); }
+      else if (e.data.iz === 'upd-fail'){ clearTimeout(t); navigator.serviceWorker.removeEventListener('message', h); UPD.st = 'fail'; updRender(); } });
+    sw.postMessage({ iz:'upd-apply' }); }
+  catch(_){ UPD.st = 'fail'; updRender(); }
+};
+updLoad(); updSave(); updRender();
+/* Android uygulaması: Play'den kurulanı Play günceller; elden kurulan açılışta yeni sürüme bakar */
+if (window.YEREL){
+  UPX.tr.at = 'Yeni sürüme kendiliğinden bak'; UPX.tr.asOn = 'Yeni sürüm çıkınca haber verir, sen onaylayınca kurulur'; UPX.az.at = 'Yeni versiyaya özü baxsın'; UPX.az.asOn = 'Yeni versiya çıxanda xəbər verir, sən təsdiqləyəndə qurulur'; updRender();
+  if (YEREL.durum.play){ const e = $('updH').closest('.s-sec, section') || $('updH').parentNode; e.hidden = true; }
+  else { YEREL.dinle('inen', p => { UPD.pc = p; updRender(); });
+    if (UPD.cfg.auto) setTimeout(async () => { await updCheck(); if (UPD.st === 'new' && (UPD.cfg.net === 'all' || UPD.ag === 'wifi')) toast(ux('nw')(UPD.v, APP_V)); else if (UPD.st !== 'new'){ UPD.st = ''; updRender(); } }, 6000); }
+}
 </script>
 </body>
 </html>
