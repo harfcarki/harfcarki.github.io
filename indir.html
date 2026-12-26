@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Harf Çarkı – İndir</title>
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="logo2-192.png">
+<meta property="og:title" content="Harf Çarkı – Son Harf Oyunu">
+<meta property="og:description" content="Çarkı çevir, son harften isim söyle! Arkadaşlarınla online oyna.">
+<meta property="og:image" content="https://harfcarki.github.io/logo2-512.png">
+<script>
+  /* Android değilse (iPhone, bilgisayar) ya da zaten uygulamanın içindeysek doğrudan oyuna git */
+  (function(){
+    var ua = navigator.userAgent || '', and = /Android/i.test(ua), inApp = false;
+    try { inApp = localStorage.getItem('iz-app') === 'android' || document.referrer.indexOf('android-app://') === 0; } catch(e){}
+    if (!and || inApp) location.replace('./' + location.search);
+  })();
+</script>
+<style>
+  :root{--bg:#f4f1ea;--card:#fff;--ink:#1b2420;--muted:#6b756f;--accent:#2f6f5e;--line:#e4e0d6}
+  @media (prefers-color-scheme:dark){:root{--bg:#111614;--card:#1b2320;--ink:#eef2ef;--muted:#9aa6a0;--line:#2a3430}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .c{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+  .lg{width:96px;height:96px;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  h1{font-size:24px;margin:14px 0 4px}
+  p.s{color:var(--muted);font-size:15px;line-height:1.45}
+  a.b{display:block;margin-top:22px;padding:16px;border-radius:16px;background:var(--accent);color:#fff;font-weight:800;font-size:17px;text-decoration:none}
+  a.w{display:inline-block;margin-top:14px;color:var(--accent);font-weight:700;font-size:15px}
+  ol{text-align:left;margin:20px 0 0 20px;color:var(--muted);font-size:14px;line-height:1.6}
+  ol b{color:var(--ink)}
+</style>
+</head>
+<body>
+  <div class="c">
+    <img class="lg" src="logo2-512.png" alt="Harf Çarkı">
+    <h1>Harf Çarkı</h1>
+    <p class="s">Çarkı çevir, son harften isim söyle!<br>Arkadaşlarınla online oyna.</p>
+    <a class="b" id="dl" href="https://github.com/antispectra/harf-carki/releases/download/android/HarfCarki.apk">⬇️ Android uygulamasını indir</a>
+    <ol>
+      <li>İnen <b>HarfCarki.apk</b> dosyasına dokun.</li>
+      <li>Telefon sorarsa <b>"Bu kaynaktan izin ver"</b>i aç.</li>
+      <li><b>Yükle</b>'ye bas, sonra <b>Aç</b>.</li>
+    </ol>
+    <a class="w" href="./">Kurmadan tarayıcıda oyna →</a>
+  </div>
+</body>
+</html>
