@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.harfcarki.app",
+    "sha256_cert_fingerprints": ["2B:FE:CE:36:0E:24:42:54:6B:D7:A7:E5:29:2A:97:5B:AE:C1:19:3F:B6:EE:E0:D4:7D:A8:53:25:56:A3:B3:E9"]
+  }
+}]
